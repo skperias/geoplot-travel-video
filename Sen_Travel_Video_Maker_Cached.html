@@ -1,11 +1,31 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sen Travel Video Maker</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="app-version" content="1.1.0"><title>Sen Long Travels Video Maker v1.1.0</title>
 <link rel=stylesheet href=https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css>
 <script src=https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js></script>
 <script src=https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js></script>
-<style>body{margin:0;background:#05070d;color:#fff;font:15px sans-serif;text-align:center}#map{width:540px;height:960px;position:fixed;left:0;top:0}#cover{position:fixed;inset:0;overflow:auto;background:#05070d;padding:16px}canvas#out{height:70vh}input{margin:4px}#names input{width:160px}button{font-size:17px;padding:10px 22px;margin:6px}</style>
-<div id=map></div><div id=cover><h3>Sen Travel Video Maker</h3><p>Timeline JSON <input type=file id=file accept=.json></p><p>Seconds per destination <input type=number id=sec value=3 min=3 max=15> Private radius (km) <input type=number id=rad value=5 min=3 max=20> Year <input type=number id=year placeholder=latest></p><p>Quality <select id=q><option value=fast>Fast: 720p, 24 fps</option><option value=full>Full: 1080p, 30 fps</option></select></p><button id=load>1. Read file</button><button id=clear>Clear saved roads</button><div id=names></div><button id=go disabled>2. Make MP4</button><div id=msg>Choose your file.</div><canvas id=out width=1080 height=1920></canvas></div>
+<style>body{margin:0;background:#05070d;color:#fff;font:15px sans-serif;text-align:center}#map{width:540px;height:960px;position:fixed;left:0;top:0}#cover{position:fixed;inset:0;overflow:auto;background:#05070d;padding:16px}canvas#out{height:70vh}input{margin:4px;padding:4px}#names input{width:160px}button{font-size:17px;padding:10px 22px;margin:6px} .guide{background:#111827;padding:12px;border-radius:8px;margin:10px auto;max-width:600px;text-align:left;font-size:13px;line-height:1.4}</style>
+<div id=map></div>
+<div id=cover>
+  <h3>Sen Long Travels Video Maker (Motor Bike, Bus, Car, Train, Flight) <span style="font-size:12px;color:#94a3b8">v1.1.0</span></h3>
+  <div class="guide">
+    <strong>How to obtain Timeline.json:</strong>
+    <ol style="margin:4px 0 0 16px;padding:0">
+      <li><strong>Primary Method (Android Phones):</strong> Go to <code>Android Settings</code> &gt; <code>Location</code> &gt; <code>Timeline</code> &gt; <code>Location Services</code> &gt; <code>Timeline</code> &gt; <code>Export Timeline Data</code>.</li>
+      <li><strong>Alternative Method:</strong> Export via Google Takeout (Location History / Timeline).</li>
+    </ol>
+  </div>
+  <p>Timeline JSON (Only .json accepted) <input type=file id=file accept=.json></p>
+  <p>Date Range: From <input type=month id=fromMonth value="2026-01"> To <input type=month id=toMonth value="2026-12"></p>
+  <p>Seconds per destination <input type=number id=sec value=3 min=3 max=15> Private radius (km) <input type=number id=rad value=5 min=3 max=20></p>
+  <p>Quality <select id=q><option value=fast>Fast: 720p, 24 fps</option><option value=full>Full: 1080p, 30 fps</option></select></p>
+  <button id=load>1. Read file</button><button id=clear>Clear saved roads</button>
+  <div id=names></div>
+  <button id=go disabled>2. Make MP4</button>
+  <p><a href="Sen_walk_run.html" style="color:#ffd166;font-weight:bold">&rarr; Switch to Walk / Run / Cycle History Page</a></p>
+  <div id=msg>Choose your Timeline JSON file.</div>
+  <canvas id=out width=1080 height=1920></canvas>
+</div>
 <script>
-let D,N,END,YEAR;const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;let FPS=30;
+let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;let FPS=30;
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[1]-a[1])*r/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const hidden=p=>km(p,D.mask)<D.radius,fc=f=>({type:'FeatureCollection',features:f});
 const col=i=>['#e6194b','#f58231','#911eb4','#4363d8','#f032e6','#d00000','#008b8b','#b35c00'][i%8];
@@ -39,20 +59,42 @@ layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe8cf'}},
 {id:'home',type:'fill',source:'h',paint:{'fill-color':'#c9c9bd'}}]}});
 
 const ll=s=>{const [a,b]=s.replace(/°/g,'').split(',').map(Number);return[b,a]};
-function parse(j,R,year){
- const all=j.semanticSegments;if(!all)throw Error('This is not a phone Timeline export (no semanticSegments).');
- YEAR=year||Math.max(...all.map(s=>+s.startTime.slice(0,4)));
- const S=all.filter(s=>+s.startTime.slice(0,4)===YEAR);
+function parse(j,R,fromMs,toMs){
+ const all=j.semanticSegments;
+ if(!all||!Array.isArray(all))throw Error('Invalid Timeline.json format: missing semanticSegments array.');
+ const S=all.filter(s=>{
+  const t=Date.parse(s.startTime);
+  return t>=fromMs && t<=toMs;
+ });
  let h=(j.userLocationProfile?.frequentPlaces||[]).find(f=>f.label==='HOME')?.placeLocation;
  if(!h){const c={};for(const s of S){const v=s.visit?.topCandidate;if(v&&/HOME/.test(v.semanticType))c[v.placeLocation.latLng]=(c[v.placeLocation.latLng]||0)+1}h=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}
- if(!h)throw Error('No home location found, so it cannot be hidden. Stopping.');
+ if(!h)throw Error('No home location found in Timeline data.');
  const home=ll(h),an=Math.abs(Math.sin(home[0]*913+home[1]*377))*6.283,mask=[home[0]+.016*Math.cos(an),home[1]+.016*Math.sin(an)];
  const pts=[],trains=[],vis=[],add=(t,s)=>pts.push({t:Date.parse(t),p:ll(s)});
+ 
+ // Long travel modes allowed: Motor bikes, bus, car, train, flight (exclude walking, running, cycling)
+ const longTravelTypes=new Set(['IN_PASSENGER_VEHICLE','CAR','BUS','TRAIN','IN_TRAIN','FLYING','MOTORCYCLING','LONG_DISTANCE_TRAIN','SUBWAY','TRAM']);
+
  for(const s of S){
-  for(const p of s.timelinePath||[])add(p.time,p.point);
-  const v=s.visit?.topCandidate?.placeLocation?.latLng,a=s.activity;
-  if(v){add(s.startTime,v);add(s.endTime,v);if(km(ll(v),home)>20)vis.push({h:(Date.parse(s.endTime)-Date.parse(s.startTime))/36e5,p:ll(v)})}
-  if(a?.start&&a.end){add(s.startTime,a.start.latLng);add(s.endTime,a.end.latLng);if(a.topCandidate?.type==='IN_TRAIN')trains.push([Date.parse(s.startTime),Date.parse(s.endTime)])}}
+  const a=s.activity;
+  const isLongTravelAct=a?.topCandidate?.type && longTravelTypes.has(a.topCandidate.type);
+  
+  if(a?.start&&a.end && isLongTravelAct){
+   add(a.startTime,a.start.latLng);
+   add(a.endTime,a.end.latLng);
+   if(a.topCandidate?.type==='IN_TRAIN'||a.topCandidate?.type==='TRAIN'||a.topCandidate?.type==='LONG_DISTANCE_TRAIN'){
+    trains.push([Date.parse(s.startTime),Date.parse(s.endTime)]);
+   }
+  }
+  for(const p of s.timelinePath||[]){
+   if(isLongTravelAct) add(p.time,p.point);
+  }
+  const v=s.visit?.topCandidate?.placeLocation?.latLng;
+  if(v){
+   add(s.startTime,v);add(s.endTime,v);
+   if(km(ll(v),home)>20) vis.push({h:(Date.parse(s.endTime)-Date.parse(s.startTime))/36e5,p:ll(v)});
+  }
+ }
  pts.sort((a,b)=>a.t-b.t);
  const c=[];for(const q of pts){const l=c.at(-1);if(l){const d=km(l.p,q.p);if(d>5&&d/Math.max((q.t-l.t)/36e5,1/60)>160)continue}c.push(q)}
  const trips=[];
@@ -69,7 +111,7 @@ function parse(j,R,year){
  const places=[];
  for(const v of vis.sort((a,b)=>b.h-a.h)){const p=places.find(p=>km(p.c,v.p)<=20);if(p)p.h+=v.h;else places.push({c:v.p,h:v.h})}
  return{mask,radius:R,trips,places:places.filter(p=>p.h>=.4)}}
-// saved answers (IndexedDB): roads and names are fetched only once
+
 let hits=0,asked=0;
 const dbp=new Promise(r=>{try{const q=indexedDB.open('sen-travel-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 async function store(mode,op){const db=await dbp;if(!db)return;return new Promise(r=>{try{const t=db.transaction('c',mode),q=op(t.objectStore('c'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r()}catch(e){r()}})}
@@ -126,7 +168,7 @@ function text(t,x,y,size,color='#fff'){g.font=`bold ${size}px sans-serif`;g.text
 function overlay(s,dist){
  g.setTransform($('out').width/1080,0,0,$('out').width/1080,0,0);
  g.drawImage(map.getCanvas(),0,0,1080,1920);
- text(s<END?'MY '+YEAR:YEAR+': ALL TRIPS',540,130,64);
+ text(s<END?'LONG TRAVELS ('+YEAR_LABEL+')':'LONG TRAVELS: ALL TRIPS',540,130,64);
  if(s>=6)text(Math.round(s<END?dist:total).toLocaleString('en-IN')+' km',540,1720,s<END?90:130,'#ffd166');
  const used=[];
  for(const n of [...D.places].sort((a,b)=>(b.s<=s?b.s:0)-(a.s<=s?a.s:0))){if(!(s>=n.s))continue;const q=map.project(n.c),x=q.x*2,y=q.y*2;
@@ -153,18 +195,33 @@ $('go').onclick=async()=>{
    const v=new VideoFrame($('out'),{timestamp:i*1e6/FPS,duration:1e6/FPS});enc.encode(v,{keyFrame:i%(2*FPS)===0});v.close();
    while(enc.encodeQueueSize>8)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. Encoder: ${hw?'hardware':'browser default'}.`);document.title=Math.round(100*i/N)+'% rendering'}}
   await enc.flush();mux.finalize();window.unlock?.();document.title='Video ready';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=`travel_${YEAR}.mp4`;a.textContent='Save video';a.style.color='#ffd166';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=`long_travels.mp4`;a.textContent='Save video';a.style.color='#ffd166';a.click();
   $('msg').replaceChildren(`Done. ${Math.round(total)} km. `+(failed?failed+' sections could not be routed and are dashed. ':''),a)
  }catch(e){say('Failed: '+e.message+'. Use desktop Chrome or Edge.');$('go').disabled=false}};
 $('clear').onclick=async()=>{await store('readwrite',c=>c.clear());say('Saved roads and names deleted.')};
 const ready=new Promise(r=>map.on('load',()=>{map.addSource('d',{type:'geojson',data:fc([])});
  for(const l of map.getStyle().layers.filter(l=>l.source==='t'))map.addLayer({...l,id:l.id+'-done',source:'d'},'casing');r()}));
 $('load').onclick=async()=>{
- const f=$('file').files[0];if(!f)return say('Choose your Timeline JSON first.');
+ const f=$('file').files[0];
+ if(!f)return say('Please choose a Timeline JSON file.');
+ if(!f.name.endsWith('.json'))return say('Error: Only .json files are accepted.');
  $('load').disabled=true;$('go').disabled=true;
  try{
-  hits=asked=0;say('Reading file…');D=parse(JSON.parse(await f.text()),Math.max(3,+$('rad').value||5),+$('year').value);
-  if(!D.trips.length)throw Error(`No trips beyond 20 km from home in ${YEAR}.`);
+  hits=asked=0;say('Reading and validating file…');
+  const textContent=await f.text();
+  let json;
+  try{ json=JSON.parse(textContent); }catch(err){ throw Error('Invalid JSON format.'); }
+  if(!json.semanticSegments || !Array.isArray(json.semanticSegments)){
+   throw Error('File does not comply with Google Timeline format (missing semanticSegments).');
+  }
+  const fromVal=$('fromMonth').value||'2026-01';
+  const toVal=$('toMonth').value||'2026-12';
+  const fromDate=new Date(fromVal+'-01T00:00:00Z');
+  const toDateObj=new Date(toVal+'-01T00:00:00Z');
+  const toDate=new Date(toDateObj.getFullYear(), toDateObj.getMonth()+1, 0, 23, 59, 59);
+  YEAR_LABEL=`${fromVal} to ${toVal}`;
+  D=parse(json,Math.max(3,+$('rad').value||5),fromDate.getTime(),toDate.getTime());
+  if(!D.trips.length)throw Error(`No long travel trips found between ${fromVal} and ${toVal}.`);
   await ready;
   for(const [i,p] of D.places.entries()){say(`Naming places ${i+1} of ${D.places.length}`);
    const q=(await getJSON(`https://photon.komoot.io/reverse?lon=${p.c[0]}&lat=${p.c[1]}&lang=en`))?.features?.[0]?.properties;

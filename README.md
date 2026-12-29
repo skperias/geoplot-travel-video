@@ -15,8 +15,8 @@ A browser-based tool that transforms your Google Timeline JSON export into a cin
 ## 🚀 How to Use
 
 ### 1. Get Your Data
-1. Export your **Timeline JSON** from [Google Takeout](https://takeout.google.com/).
-2. Ensure you include the "Location History" (Timeline) data in your export.
+1. **Primary Method (Android Phones)**: On Android phones, go to **Android Settings -> Location -> Timeline -> Location Services -> Timeline -> Export Timeline Data** to obtain your `Timeline.json`.
+2. **Alternative Method (Google Takeout)**: Export your **Timeline JSON** from [Google Takeout](https://takeout.google.com/) (ensure you include Location History / Timeline data).
 
 ### 2. Run the Tool
 1. Open `Sen_Travel_Video_Maker_Cached.html` in a modern web browser.
@@ -48,6 +48,15 @@ Once the rendering progress reaches 100%, a **"Save video"** link will appear. C
 - **No Server Uploads**: Your JSON file is processed entirely within your browser. It is **never** uploaded to a server.
 - **External API Calls**: The app makes requests to OSRM and Photon for routing and naming. These requests only send coordinates, not your personal identity.
 - **Home Masking**: The "Private Radius" feature ensures your home vicinity is never rendered in the final video.
+
+## 🌿 Versioning, Releases & Branch Protection
+
+- **Versioning**: This repository follows **Semantic Versioning** (`vMAJOR.MINOR.PATCH`, current version: `v1.1.0`).
+- **Branching & Protection**:
+  - `main`: Protected production branch. Direct pushes are disabled; all changes must arrive via Merge Requests (MRs) from `develop` or release branches.
+  - `develop`: Integration branch for new features and updates.
+  - `release/*`: Release candidate branches for stabilizing versioned releases.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for complete instructions on branch protection setup, MR workflows, and release procedures.
 
 ## 📝 Future Enhancements
 

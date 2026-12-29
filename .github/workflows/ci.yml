@@ -1,0 +1,32 @@
+name: CI & HTML Sanity Check
+
+on:
+  push:
+    branches: [ develop, main, 'release/**' ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify HTML files exist and have matching version tags
+        run: |
+          for f in Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f"
+              exit 1
+            fi
+            echo "Checking $f for basic HTML structure..."
+            grep -q "<!doctype html>" "$f" || { echo "Missing doctype in $f"; exit 1; }
+            grep -q "v[0-9]\+\.[0-9]\+\.[0-9]\+" "$f" || { echo "Missing semver string in $f"; exit 1; }
+          done
+          echo "All HTML files look good."
+
+      - name: Verify cross-links between pages
+        run: |
+          grep -q "Sen_walk_run.html" Sen_Travel_Video_Maker_Cached.html || { echo "Broken link to Sen_walk_run.html"; exit 1; }
+          grep -q "Sen_Travel_Video_Maker_Cached.html" Sen_walk_run.html || { echo "Broken link to Sen_Travel_Video_Maker_Cached.html"; exit 1; }
+          echo "Cross-page navigation verified."
