@@ -4,6 +4,15 @@ Two standalone, browser-based tools that turn location history into vertical MP4
 
 Each HTML file is **fully independent**: download it, open it directly in a desktop browser, and use it. There is no build step, no backend, and no cross-link or shared file dependency between the two pages.
 
+## 📥 Download & Share
+
+Clicking these links downloads the standalone HTML file directly (no ZIP, no source-code view):
+
+- **Long Travels**: [`Sen_Travel_Video_Maker_Cached.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Travel_Video_Maker_Cached.html)
+- **Walk, Run & Cycle**: [`Sen_walk_run.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_walk_run.html)
+
+Open the downloaded file in desktop Chrome or Edge. All versions and the combined ZIP are on the [Releases page](https://github.com/skperias/geoplot-travel-video/releases/latest).
+
 ## 📦 The Two Pages
 
 ### 1. Long Travels — `Sen_Travel_Video_Maker_Cached.html`
@@ -72,7 +81,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
   - `feature/<name>`: individual features or fixes, merged into `develop` via PR.
   - `release/vX.Y.Z`: release candidate branches, merged into `main` and re-merged back into `develop`.
-- **Release publishing**: pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which creates a ZIP containing both standalone HTML files and the README and attaches it to the GitHub Release.
+- **Release publishing**: pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which creates a ZIP containing both standalone HTML files and the README, attaches the ZIP plus each standalone HTML file to the GitHub Release, and keeps the direct download links above pointing at the latest assets.
 - **CI**: `.github/workflows/ci.yml` checks HTML structure, matching app versions, and that each page remains standalone (no cross-links).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch protection setup, PR workflow, and release procedures.
