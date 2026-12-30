@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.0">
+<meta name="app-version" content="1.3.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://routing.openstreetmap.de https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sen Walk, Run &amp; Cycle History Maker v1.3.0</title>
+<title>Sen Walk, Run &amp; Cycle History Maker v1.3.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
@@ -85,7 +85,7 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
     <header class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18c5-1 4-9 10-11"/><path d="M14 4h5v5"/></svg></div>
       <div>
-        <h1>Walk, Run &amp; Cycle <span class="version">v1.3.0</span></h1>
+        <h1>Walk, Run &amp; Cycle <span class="version">v1.3.1</span></h1>
         <p class="brand-sub">Personal activity history videos from Google Timeline or Strava exports</p>
       </div>
     </header>
@@ -223,13 +223,15 @@ function parseGoogleTimeline(j,Rmeters,fromMs,toMs){
   if(p.length>1){if(trips.length>=MAX_TRIPS)throw Error('Too many activities to process safely (max '+MAX_TRIPS+').');let len=0;for(let j=1;j<p.length;j++)len+=km(p[j-1],p[j]);trips.push({s:[{k:'r',p}],mode:/CYCLE/.test(typ)?'bike':'foot',route:len/(p.length-1)>0.04})}
  }
  // Destinations: visits that lie within 30 m of an activity track, clustered within 30 m.
- const allPts=[];
- for(const t of trips)for(const q of t.s)for(const p of q.p)allPts.push(p);
+ const CLAT=0.0005,CLON=0.0005/Math.max(0.05,Math.cos(home[1]*Math.PI/180));
+ const grid=new Map();
+ for(const t of trips)for(const q of t.s)for(const p of q.p){const k=Math.floor(p[0]/CLON)+','+Math.floor(p[1]/CLAT);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(p)}
+ const nearTrack=v=>{const gx=Math.floor(v[0]/CLON),gy=Math.floor(v[1]/CLAT);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const a=grid.get((gx+dx)+','+(gy+dy));if(a&&a.some(p=>km(v,p)*1000<=30))return true}return false};
  const vis=[];
  for(const s of S){
   const v=s.visit?.topCandidate?.placeLocation?.latLng;if(!v)continue;
   const vv=ll(v);if(!valid(vv)||km(vv,mask)*1000<=Rmeters)continue;
-  if(!allPts.some(p=>km(vv,p)*1000<=30))continue;
+  if(!nearTrack(vv))continue;
   vis.push({h:(Date.parse(s.endTime)-Date.parse(s.startTime))/36e5,p:vv});
  }
  const places=[];
@@ -318,9 +320,9 @@ async function street(pts,mode){
   const j=await getJSON(`https://routing.openstreetmap.de/${prof}/route/v1/driving/`+c.map(p=>p.join(',')).join(';')+'?overview=full&geometries=geojson',450);
   if(j?.code==='Ok'&&j.routes?.[0]?.geometry?.coordinates)out.push(...j.routes[0].geometry.coordinates);else{out.push(...c);ok=false}}
  return{out,ok}}
-async function prepare(){
- for(let i=0;i<D.trips.length;i++){
-  const src=D.trips[i];say(`${src.route?'Following streets':'Preparing activity'}: ${i+1} of ${D.trips.length}…`);
+ async function prepare(){
+  for(let i=0;i<D.trips.length;i++){
+   const src=D.trips[i];say(`${src.route?'Following streets':'Preparing activity'}: ${i+1} of ${D.trips.length}…`);setBar(0.78+0.2*(i+1)/Math.max(1,D.trips.length));
   const t={parts:[],len:0,mode:src.mode};
   for(const s of src.s){
    const runs=[];let visR=[];
@@ -452,6 +454,51 @@ const ready=new Promise(r=>map.on('load',()=>{
  for(const l of routeLayers)add(l);
  for(const l of routeLayers)add({...l,id:l.id+'-done',source:'d'});
  r()}));
+const waitReady=()=>Promise.race([ready,new Promise((_,rej)=>setTimeout(()=>rej(Error('Map did not finish loading. Check your internet connection and WebGL support in this browser, then reload.')),60000))]);
+async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
+ const src=[
+  `const MAX_SEGMENTS=${MAX_SEGMENTS},MAX_POINTS=${MAX_POINTS},MAX_TRIPS=${MAX_TRIPS},MAX_PLACES=${MAX_PLACES};`,
+  `const km=${km.toString()};`,
+  `const valid=${valid.toString()};`,
+  `const ll=${ll.toString()};`,
+  `const homeLoc=${homeLoc.toString()};`,
+  parseFn.toString(),
+  `const readFile=f=>typeof f.text==='function'?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)});
+   self.onmessage=async e=>{
+    try{
+     const {file,radius,fromMs,toMs}=e.data;
+     self.postMessage({stage:'read'});
+     const text=await readFile(file);
+     self.postMessage({stage:'json'});
+     let json;try{json=JSON.parse(text)}catch(_){throw Error('Invalid JSON format.')}
+     if(!json.semanticSegments||!Array.isArray(json.semanticSegments))throw Error('File does not comply with Google Timeline format (missing semanticSegments).');
+     self.postMessage({stage:'process'});
+     const D=${parseFn.name}(json,radius,fromMs,toMs);
+     self.postMessage({ok:true,D});
+    }catch(err){self.postMessage({ok:false,error:err&&err.message||String(err)})}
+   };`
+ ].join('\n');
+ let url=null;
+ try{
+  url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  return await new Promise((resolve,reject)=>{
+   let w;
+   try{w=new Worker(url)}catch(err){reject(Object.assign(err,{workerUnavailable:true}));return}
+   let settled=false;
+   const done=(fn,v)=>{if(settled)return;settled=true;w.terminate();fn(v)};
+   w.onmessage=e=>{const m=e.data;if(m.ok)done(resolve,m.D);else if(m.error)done(reject,Error(m.error));else onStage(m)};
+   w.onerror=e=>done(reject,Object.assign(Error(e.message||'Background parser failed.'),{workerUnavailable:true}));
+   try{w.postMessage({file,radius,fromMs,toMs})}catch(err){done(reject,Object.assign(err,{workerUnavailable:true}))}
+  });
+ }catch(err){
+  if(!err||!err.workerUnavailable)throw err;
+  onStage({stage:'fallback'});
+  const text=await file.text();
+  let json;try{json=JSON.parse(text)}catch(_){throw Error('Invalid JSON format.')}
+  if(!json.semanticSegments||!Array.isArray(json.semanticSegments))throw Error('File does not comply with Google Timeline format (missing semanticSegments).');
+  return parseFn(json,radius,fromMs,toMs);
+ }finally{if(url)URL.revokeObjectURL(url)}
+}
 $('load').onclick=async()=>{
  const f=$('file').files[0];
  if(!f)return say('Please choose an activity file.','error');
@@ -464,35 +511,44 @@ $('load').onclick=async()=>{
  if(f.size>MAX_FILE_BYTES)return say(`Error: File is too large (${(f.size/1048576).toFixed(1)} MB). Maximum is ${MAX_FILE_BYTES/1048576} MB.`,'error');
  $('load').disabled=true;$('go').disabled=true;$('route').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
  try{
-  hits=asked=0;say('Reading and validating file…');
-  const textContent=await f.text();
+  hits=asked=0;
   const homeRadiusMeters=clamp($('rad').value,50,1000,250);
   const fromVal=$('fromMonth').value,toVal=$('toMonth').value;
   if(inputType==='google'){
    const range=monthRange(fromVal,toVal);
    if(!range)throw Error('Choose a valid date range (From must not be after To).');
    YEAR_LABEL=`${fromVal} to ${toVal}`;
-   let json;
-   try{ json=JSON.parse(textContent); }catch(err){ throw Error('Invalid JSON format.'); }
-   if(!json.semanticSegments || !Array.isArray(json.semanticSegments))throw Error('File does not comply with Google Timeline format (missing semanticSegments).');
-   D=parseGoogleTimeline(json,homeRadiusMeters,range[0],range[1]);
+   const sizeMB=(f.size/1048576).toFixed(1);
+   say(`Reading ${sizeMB} MB file on background core…`);setBar(0.05);
+   D=await parseTimelineOffMain(f,homeRadiusMeters,range[0],range[1],m=>{
+    if(m.stage==='read'){say(`Reading ${sizeMB} MB file on background core…`);setBar(0.12)}
+    else if(m.stage==='json'){say(`Parsing ${sizeMB} MB Timeline JSON on background core…`);setBar(0.28)}
+    else if(m.stage==='process'){say('Processing Timeline segments on background core…');setBar(0.45)}
+    else if(m.stage==='fallback'){say('Background parser unavailable; processing on main thread…');setBar(0.28)}
+   },parseGoogleTimeline);
   } else {
    YEAR_LABEL='';
+   say('Reading activity file…');setBar(0.1);
+   const textContent=await f.text();
+   say('Parsing activity file…');setBar(0.4);
+   await new Promise(r=>setTimeout(r,0));
    D=parseTrackData(textContent,homeRadiusMeters);
   }
   D.places=D.places.filter(p=>!hidden(p.c));
   if(!D.trips.length)throw Error(inputType==='google'?'No walking/running/cycling activities found in the selected range.':'No activity track found in the file.');
-  await ready;
-  for(const [i,p] of D.places.entries()){say(`Naming places ${i+1} of ${D.places.length}…`);
+  setBar(0.55);
+  for(const [i,p] of D.places.entries()){say(`Naming places ${i+1} of ${D.places.length}…`);setBar(0.6+0.15*(i+1)/Math.max(1,D.places.length));
    const q=(await getJSON(`https://photon.komoot.io/reverse?lon=${p.c[0]}&lat=${p.c[1]}&lang=en`))?.features?.[0]?.properties;
    p.n=q?.city||q?.district||q?.county||q?.name||p.n||'Place '+(i+1)}
   const wrap=document.createElement('div');wrap.className='names-grid';
   D.places.forEach((p,i)=>{const e=document.createElement('input');e.value=p.n;e.placeholder='Destination '+(i+1);e.setAttribute('aria-label','Name for destination '+(i+1));e.oninput=()=>p.n=e.value;wrap.appendChild(e)});
   if(D.places.length)$('names').replaceChildren(Object.assign(document.createElement('p'),{className:'hint',textContent:'Edit or clear any name:'}),wrap);
   else $('names').replaceChildren(Object.assign(document.createElement('p'),{className:'empty-note',textContent:'No destinations found along these tracks.'}));
+  setBar(0.75);say('Preparing map…');
+  await waitReady();
   trips=[];failed=0;await prepare();const note=` Downloaded ${asked}, reused ${hits}.`;hits=asked=0;
   if(!trips.length)throw Error('No visible activity tracks remain after applying the private radius. Reduce the radius and try again.');
-  say(`Ready: ${trips.length} activities, ${total.toFixed(2)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} activities could not be street-routed (dashed).`:'')+note,'ok');
+  setBar(1);say(`Ready: ${trips.length} activities, ${total.toFixed(2)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} activities could not be street-routed (dashed).`:'')+note,'ok');
   $('go').disabled=false;$('route').disabled=false
  }catch(e){say('Failed: '+e.message,'error')}
  finally{$('load').disabled=false}

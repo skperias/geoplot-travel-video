@@ -67,6 +67,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 - **Geocoding**: [Photon](https://photon.komoot.io/) reverse geocoding for place names.
 - **Video encoding**: WebCodecs API (`VideoEncoder`) and [mp4-muxer](https://github.com/omega-point/mp4-muxer) v5.2.1.
 - **Storage**: IndexedDB caches API responses. Long Travels caches OSRM routes and Photon names; Walk/Run/Cycle caches OSRM foot/bike routes and Photon names. Cache entries expire after 30 days.
+- **Mobile performance**: Timeline JSON reading, parsing, and segment processing run in a background Web Worker so the page stays responsive and uses an extra CPU core; progress and map-load stages are shown in the status bar. Routing/geocoding remain rate-limited external API calls.
 - **Security hardening**: CDN scripts and styles are pinned with Subresource Integrity (SRI), and each page enforces a Content-Security-Policy restricting scripts and network destinations.
 
 ## 🔒 Privacy & Security
@@ -80,7 +81,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.3.0**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.3.1**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
