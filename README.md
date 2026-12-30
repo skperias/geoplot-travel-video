@@ -4,9 +4,18 @@ Two standalone, browser-based tools that turn location history into vertical MP4
 
 Each HTML file is **fully independent**: download it, open it directly in a desktop browser, and use it. There is no build step, no backend, and no cross-link or shared file dependency between the two pages.
 
+## 📥 Download & Share
+
+Clicking these links downloads the standalone HTML file directly (no ZIP, no source-code view):
+
+- **Long Travels**: [`Sen_Travel_Video_Maker.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Travel_Video_Maker.html)
+- **Walk, Run & Cycle**: [`Sen_walk_run.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_walk_run.html)
+
+Open the downloaded file in desktop Chrome or Edge. All versions and the combined ZIP are on the [Releases page](https://github.com/skperias/geoplot-travel-video/releases/latest).
+
 ## 📦 The Two Pages
 
-### 1. Long Travels — `Sen_Travel_Video_Maker_Cached.html`
+### 1. Long Travels — `Sen_Travel_Video_Maker.html`
 
 Turns a Google Timeline JSON export into a cinematic globe video of longer-distance travel: **motor bike, bus, car, train, subway/tram, and flight**.
 
@@ -21,7 +30,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 **How to use**
 
 1. Get `Timeline.json` from **Android Settings → Location → Timeline → Location Services → Timeline → Export Timeline Data**, or from Google Takeout.
-2. Open `Sen_Travel_Video_Maker_Cached.html` in desktop Chrome or Edge.
+2. Open `Sen_Travel_Video_Maker.html` in desktop Chrome or Edge.
 3. Choose the file, pick the **From month / To month** range, set seconds per stop and private radius, and choose quality.
 4. Click **Read file**, review/edit destination names, then click **Make MP4**.
 5. When rendering reaches 100%, click **Save video** to download `long_travels.mp4`.
@@ -66,13 +75,13 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.0**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.1**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
   - `feature/<name>`: individual features or fixes, merged into `develop` via PR.
   - `release/vX.Y.Z`: release candidate branches, merged into `main` and re-merged back into `develop`.
-- **Release publishing**: pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which creates a ZIP containing both standalone HTML files and the README and attaches it to the GitHub Release.
+- **Release publishing**: pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which creates a ZIP containing both standalone HTML files and the README, attaches the ZIP plus each standalone HTML file to the GitHub Release, and keeps the direct download links above pointing at the latest assets.
 - **CI**: `.github/workflows/ci.yml` checks HTML structure, matching app versions, and that each page remains standalone (no cross-links).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch protection setup, PR workflow, and release procedures.
