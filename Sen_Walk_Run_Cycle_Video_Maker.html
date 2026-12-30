@@ -144,11 +144,12 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
         <span class="step">2</span>
         <div>
           <h2>Places &amp; export</h2>
-          <p class="hint">Edit or clear any suggested destination name before rendering. After the video finishes, a 4K route map PNG is offered too.</p>
+          <p class="hint">Edit or clear any suggested destination name before rendering. Export the routes separately as a Google Maps KML to zoom and inspect each activity.</p>
         </div>
       </div>
       <div id="names" class="names"><p class="empty-note">Read an activity file to load destination names here.</p></div>
       <button id="go" class="btn btn-accent" disabled>Make MP4</button>
+      <button id="route" class="btn btn-ghost" disabled>Download route map (Google Maps KML)</button>
       <div class="status"><span id="msg">Choose your activity file.</span><div class="bar"><i id="barFill"></i></div></div>
     </section>
 
@@ -320,7 +321,7 @@ async function street(pts,mode){
 async function prepare(){
  for(let i=0;i<D.trips.length;i++){
   const src=D.trips[i];say(`${src.route?'Following streets':'Preparing activity'}: ${i+1} of ${D.trips.length}…`);
-  const t={parts:[],len:0};
+  const t={parts:[],len:0,mode:src.mode};
   for(const s of src.s){
    const runs=[];let visR=[];
    for(const p of s.p){if(hidden(p)){if(visR.length){runs.push(visR);visR=[]}}else visR.push(p)}
@@ -377,37 +378,44 @@ function overlay(s,dist){
  g.font='20px sans-serif';g.fillStyle='#000a';g.fillRect(0,1800,1080,120);g.fillStyle='#fff';g.textAlign='center';
  ['Walk, Run & Cycle History Visualizer',`Destination diameter: 30 m · Private radius: ${D.radius} m · Routing: FOSSGIS OSRM`,'© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · MapLibre GL · Names: Photon'].forEach((l,i)=>g.fillText(l,540,1832+i*30))}
 const idle=()=>new Promise(r=>{let over=false;const done=()=>{if(over)return;over=true;map.off('idle',done);jobs.delete(t);r()},t=later(done,4000);map.on('idle',done);map.triggerRepaint()});
-async function makeRouteMap(){
- const cont=map.getContainer(),prev={w:cont.style.width,h:cont.style.height,pr:map.getPixelRatio()};
+const xmlEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const kmlColor=i=>{
+ const h=(i*137.508)%360/360,ll=.48,ss=.72,q=ll<.5?ll*(1+ss):ll+ss-ll*ss,p=2*ll-q;
+ const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+ const rgb=[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255).toString(16).padStart(2,'0'));
+ return 'ff'+rgb[2]+rgb[1]+rgb[0]};
+const coordStr=p=>`${p[0].toFixed(6)},${p[1].toFixed(6)},0`;
+function downloadRouteKml(){
+ const parts=[],styles=[];
+ trips.forEach((t,i)=>{
+  const geom=t.parts.filter(q=>q.p.length>1).map(q=>`<LineString><tessellate>1</tessellate><coordinates>${q.p.map(coordStr).join(' ')}</coordinates></LineString>`);
+  if(!geom.length)return;
+  styles.push(`<Style id="r${i}"><LineStyle><color>${kmlColor(i)}</color><width>4</width></LineStyle></Style>`);
+  const body=geom.length>1?`<MultiGeometry>${geom.join('')}</MultiGeometry>`:geom[0];
+  const mode=t.mode==='bike'?'Cycle':'Walk/Run';
+  parts.push(`<Placemark><name>${xmlEsc(`Activity ${i+1} · ${t.len.toFixed(2)} km · ${mode}`)}</name><description>${xmlEsc(`Walk, Run & Cycle activity ${i+1}. Distance: ${t.len.toFixed(2)} km. Mode: ${mode}.${t.parts.some(q=>q.e)?' Includes estimated or unrouted sections.':''}`)}</description><styleUrl>#r${i}</styleUrl>${body}</Placemark>`);
+ });
+ const dests=D.places.filter(p=>p.n&&valid(p.c)).map(p=>`<Placemark><name>${xmlEsc(p.n)}</name><styleUrl>#dest</styleUrl><Point><coordinates>${coordStr(p.c)}</coordinates></Point></Placemark>`);
+ const kml=['<?xml version="1.0" encoding="UTF-8"?>','<kml xmlns="http://www.opengis.net/kml/2.2"><Document>',
+  `<name>${xmlEsc(`Walk, Run & Cycle — ${YEAR_LABEL||'Activity history'}`)}</name>`,
+  `<description>${xmlEsc(`Activity routes${YEAR_LABEL?` (${YEAR_LABEL})`:''}: ${trips.length} activities, ${total.toFixed(2)} km. Import into Google My Maps (google.com/maps/d) or open in Google Earth to zoom and inspect each activity. Private-radius points are removed.`)}</description>`,
+  ...styles,
+  '<Style id="dest"><IconStyle><color>fff6c453</color><scale>1.1</scale></IconStyle></Style>',
+  '<Folder><name>Routes</name><open>1</open>',...parts,'</Folder>',
+  '<Folder><name>Destinations</name><open>1</open>',...dests,'</Folder>',
+  '</Document></kml>'].join('\n');
+ const blob=new Blob([kml],{type:'application/vnd.google-earth.kml+xml'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='walk_run_routes.kml';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+ return 'walk_run_routes.kml';
+}
+$('route').onclick=()=>{
  try{
-  const features=[];
-  for(const t of trips)for(const q of t.parts)if(q.p.length>1)features.push({type:'Feature',properties:{c:t.c,e:q.e},geometry:{type:'LineString',coordinates:q.p}});
-  const radKm=D.radius/1000,poly=[];
-  for(let a=0;a<=360;a+=6){const r=a*Math.PI/180;poly.push([D.mask[0]+radKm/111/Math.cos(D.mask[1]*Math.PI/180)*Math.cos(r),D.mask[1]+radKm/111*Math.sin(r)])}
-  map.getSource('t').setData(fc(features));map.getSource('d').setData(fc([]));
-  map.getSource('h').setData(fc([{type:'Feature',geometry:{type:'Polygon',coordinates:[poly]}}]));
-  cont.style.width='960px';cont.style.height='540px';map.setPixelRatio(4);map.resize();
-  const b=new maplibregl.LngLatBounds();for(const t of trips)for(const q of t.parts)for(const p of q.p)b.extend(p);
-  if(!b.isEmpty())map.fitBounds(b,{padding:{top:100,bottom:86,left:64,right:64},duration:0,maxZoom:16});
-  await new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;map.off('idle',fin);clearTimeout(tid);r()};map.once('idle',fin);const tid=setTimeout(fin,12000);map.triggerRepaint()});
-  const out=document.createElement('canvas');out.width=3840;out.height=2160;const c=out.getContext('2d');
-  c.drawImage(map.getCanvas(),0,0,out.width,out.height);
-  const sx=out.width/960,sy=out.height/540;
-  const drawText=(t,x,y,size,color,stroke,align='center')=>{c.font=`bold ${size}px sans-serif`;c.textAlign=align;c.lineWidth=size/5;c.strokeStyle=stroke;c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y)};
-  c.fillStyle='rgba(255,255,255,.93)';c.fillRect(0,0,out.width,152);
-  drawText('WALK / RUN / CYCLE — ROUTES OVERVIEW',48,72,54,'#0f172a','#ffffff','left');
-  drawText(`${YEAR_LABEL?YEAR_LABEL+' · ':''}${total.toFixed(2)} km · ${trips.length} activities`,50,124,30,'#334155','#ffffff','left');
-  const used=[];
-  for(const n of D.places){const q=map.project(n.c),x=q.x*sx,y=q.y*sy;
-   if(x<60||x>out.width-60||y<190||y>out.height-120||used.some(u=>Math.abs(u[0]-x)<330&&Math.abs(u[1]-y)<64))continue;
-   used.push([x,y]);c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.fillStyle='#0284c7';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
-   if(n.n)drawText(n.n,x,y-20,34,'#0f172a','#ffffff')}
-  c.fillStyle='rgba(15,23,42,.9)';c.fillRect(0,out.height-74,out.width,74);
-  c.font='26px sans-serif';c.fillStyle='#fff';c.textAlign='left';
-  c.fillText('Solid = street-routed · Dashed = estimated'+(failed?` (${failed})`:''),48,out.height-28);
-  c.textAlign='right';c.fillText('© OpenStreetMap contributors · OpenFreeMap/OpenMapTiles · MapLibre GL · Routing: FOSSGIS OSRM',out.width-48,out.height-28);
-  const blob=await new Promise(r=>out.toBlob(r,'image/png'));if(!blob)throw Error('Could not create route map image.');return URL.createObjectURL(blob);
- }finally{cont.style.width=prev.w;cont.style.height=prev.h;map.setPixelRatio(prev.pr);map.resize()}}
+  const filename=downloadRouteKml();
+  const link=document.createElement('a');link.href='https://www.google.com/maps/d/';link.target='_blank';link.rel='noopener';link.textContent='Open Google My Maps';
+  $('msg').className='ok';$('msg').replaceChildren(`Downloaded ${filename}. `,link,' → create a new map and import the KML to zoom and inspect each route.');
+ }catch(e){say('Route export failed: '+e.message,'error')}
+};
 $('go').onclick=async()=>{
  $('go').disabled=true;let unlockRender=()=>{};
  if(navigator.locks)await new Promise(granted=>{navigator.locks.request('render',()=>new Promise(release=>{unlockRender=release;granted()})).catch(()=>granted())});
@@ -426,8 +434,7 @@ $('go').onclick=async()=>{
    while(enc.encodeQueueSize>8)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. Encoder: ${hw?'hardware':'browser default'}.`);setBar(i/N);document.title=Math.round(100*i/N)+'% rendering'}}
   await enc.flush();enc.close();mux.finalize();setBar(1);document.title='Video ready';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download='walk_run_history.mp4';a.textContent='Save video';a.style.color='#38bdf8';a.click();
-  let extra=[];try{const url=await makeRouteMap();const m=document.createElement('a');m.href=url;m.target='_blank';m.rel='noopener';m.textContent='Route map (4K PNG)';m.title='Opens the full-route image in a new tab; zoom in/out or save it.';extra=[' · ',m]}catch(e){console.warn('Route map failed',e)}
-  $('msg').className='ok';$('msg').replaceChildren(`Done. ${total.toFixed(2)} km. `,a,...extra)
+  $('msg').className='ok';$('msg').replaceChildren(`Done. ${total.toFixed(2)} km. `,a)
  }catch(e){say('Failed: '+e.message+'. Use desktop Chrome or Edge.','error');$('go').disabled=false;if(doneN<0)$('previewEmpty').style.display='flex'}
  finally{unlockRender()}
 };
@@ -455,7 +462,7 @@ $('load').onclick=async()=>{
   return say(`Error: Expected ${validExts.join(', ')} for ${inputType==='google'?'Google Timeline':'a track file'}.`,'error');
  }
  if(f.size>MAX_FILE_BYTES)return say(`Error: File is too large (${(f.size/1048576).toFixed(1)} MB). Maximum is ${MAX_FILE_BYTES/1048576} MB.`,'error');
- $('load').disabled=true;$('go').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
+ $('load').disabled=true;$('go').disabled=true;$('route').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
  try{
   hits=asked=0;say('Reading and validating file…');
   const textContent=await f.text();
@@ -486,7 +493,7 @@ $('load').onclick=async()=>{
   trips=[];failed=0;await prepare();const note=` Downloaded ${asked}, reused ${hits}.`;hits=asked=0;
   if(!trips.length)throw Error('No visible activity tracks remain after applying the private radius. Reduce the radius and try again.');
   say(`Ready: ${trips.length} activities, ${total.toFixed(2)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} activities could not be street-routed (dashed).`:'')+note,'ok');
-  $('go').disabled=false
+  $('go').disabled=false;$('route').disabled=false
  }catch(e){say('Failed: '+e.message,'error')}
  finally{$('load').disabled=false}
 };
