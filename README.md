@@ -75,7 +75,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.1**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.2**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
