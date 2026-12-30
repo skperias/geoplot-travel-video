@@ -1,0 +1,3 @@
+# Repository automation and workflow files require the repository owner's review.
+/.github/workflows/ @skperias
+/.github/CODEOWNERS @skperias
