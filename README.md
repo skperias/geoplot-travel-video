@@ -9,7 +9,7 @@ Each HTML file is **fully independent**: download it, open it directly in a desk
 Clicking these links downloads the standalone HTML file directly (no ZIP, no source-code view):
 
 - **Long Travels**: [`Sen_Travel_Video_Maker.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Travel_Video_Maker.html)
-- **Walk, Run & Cycle**: [`Sen_walk_run.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_walk_run.html)
+- **Walk, Run & Cycle**: [`Sen_Walk_Run_Cycle_Video_Maker.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Walk_Run_Cycle_Video_Maker.html)
 
 Open the downloaded file in desktop Chrome or Edge. All versions and the combined ZIP are on the [Releases page](https://github.com/skperias/geoplot-travel-video/releases/latest).
 
@@ -35,7 +35,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 4. Click **Read file**, review/edit destination names, then click **Make MP4**.
 5. When rendering reaches 100%, click **Save video** to download `long_travels.mp4`.
 
-### 2. Walk, Run & Cycle — `Sen_walk_run.html`
+### 2. Walk, Run & Cycle — `Sen_Walk_Run_Cycle_Video_Maker.html`
 
 Turns daily walking, running, and cycling history into a vertical activity summary video.
 
@@ -51,7 +51,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 **How to use**
 
-1. Open `Sen_walk_run.html` in desktop Chrome or Edge.
+1. Open `Sen_Walk_Run_Cycle_Video_Maker.html` in desktop Chrome or Edge.
 2. Select **Google Timeline** or **Strava / track file** and pick the matching file.
 3. For Google Timeline, choose the From/To month range. For GPX/TCX/CSV, the date range is not used.
 4. Set seconds per stop, private radius, and quality, then click **Read file**.
@@ -75,7 +75,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.1**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.2**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
