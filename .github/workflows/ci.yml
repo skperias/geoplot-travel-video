@@ -15,7 +15,7 @@ jobs:
       - name: Verify HTML structure and matching versions
         run: |
           set -euo pipefail
-          files=(Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html)
+          files=(Sen_Travel_Video_Maker.html Sen_walk_run.html)
           versions=()
           for f in "${files[@]}"; do
             [ -f "$f" ] || { echo "Missing required file: $f"; exit 1; }
@@ -36,15 +36,15 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          if grep -nH "Sen_walk_run.html" Sen_Travel_Video_Maker_Cached.html; then
+          if grep -nH "Sen_walk_run.html" Sen_Travel_Video_Maker.html; then
             echo "Long Travels page must not link to Sen_walk_run.html"
             fail=1
           fi
-          if grep -nH "Sen_Travel_Video_Maker_Cached.html" Sen_walk_run.html; then
-            echo "Walk/Run/Cycle page must not link to Sen_Travel_Video_Maker_Cached.html"
+          if grep -nH "Sen_Travel_Video_Maker.html" Sen_walk_run.html; then
+            echo "Walk/Run/Cycle page must not link to Sen_Travel_Video_Maker.html"
             fail=1
           fi
-          if grep -nHE 'href="[^"]*\.html"' Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html; then
+          if grep -nHE 'href="[^"]*\.html"' Sen_Travel_Video_Maker.html Sen_walk_run.html; then
             echo "Pages must not link to other local HTML pages"
             fail=1
           fi

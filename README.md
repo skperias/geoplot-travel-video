@@ -8,14 +8,14 @@ Each HTML file is **fully independent**: download it, open it directly in a desk
 
 Clicking these links downloads the standalone HTML file directly (no ZIP, no source-code view):
 
-- **Long Travels**: [`Sen_Travel_Video_Maker_Cached.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Travel_Video_Maker_Cached.html)
+- **Long Travels**: [`Sen_Travel_Video_Maker.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_Travel_Video_Maker.html)
 - **Walk, Run & Cycle**: [`Sen_walk_run.html`](https://github.com/skperias/geoplot-travel-video/releases/latest/download/Sen_walk_run.html)
 
 Open the downloaded file in desktop Chrome or Edge. All versions and the combined ZIP are on the [Releases page](https://github.com/skperias/geoplot-travel-video/releases/latest).
 
 ## 📦 The Two Pages
 
-### 1. Long Travels — `Sen_Travel_Video_Maker_Cached.html`
+### 1. Long Travels — `Sen_Travel_Video_Maker.html`
 
 Turns a Google Timeline JSON export into a cinematic globe video of longer-distance travel: **motor bike, bus, car, train, subway/tram, and flight**.
 
@@ -30,7 +30,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 **How to use**
 
 1. Get `Timeline.json` from **Android Settings → Location → Timeline → Location Services → Timeline → Export Timeline Data**, or from Google Takeout.
-2. Open `Sen_Travel_Video_Maker_Cached.html` in desktop Chrome or Edge.
+2. Open `Sen_Travel_Video_Maker.html` in desktop Chrome or Edge.
 3. Choose the file, pick the **From month / To month** range, set seconds per stop and private radius, and choose quality.
 4. Click **Read file**, review/edit destination names, then click **Make MP4**.
 5. When rendering reaches 100%, click **Save video** to download `long_travels.mp4`.
