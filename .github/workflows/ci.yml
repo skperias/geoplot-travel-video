@@ -4,7 +4,7 @@ on:
   push:
     branches: [ develop, main, 'release/**' ]
   pull_request:
-    branches: [ develop, main ]
+    branches: [ develop, main, 'release/**' ]
 
 jobs:
   validate:
@@ -12,21 +12,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify HTML files exist and have matching version tags
+      - name: Verify HTML structure and matching versions
         run: |
-          for f in Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html; do
-            if [ ! -f "$f" ]; then
-              echo "Missing required file: $f"
-              exit 1
-            fi
-            echo "Checking $f for basic HTML structure..."
-            grep -q "<!doctype html>" "$f" || { echo "Missing doctype in $f"; exit 1; }
-            grep -q "v[0-9]\+\.[0-9]\+\.[0-9]\+" "$f" || { echo "Missing semver string in $f"; exit 1; }
+          set -euo pipefail
+          files=(Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html)
+          versions=()
+          for f in "${files[@]}"; do
+            [ -f "$f" ] || { echo "Missing required file: $f"; exit 1; }
+            echo "Checking $f ..."
+            grep -qi "<!doctype html>" "$f" || { echo "Missing doctype in $f"; exit 1; }
+            meta=$(grep -oE '<meta name="app-version" content="[0-9]+\.[0-9]+\.[0-9]+"' "$f" | head -n1 || true)
+            [ -n "$meta" ] || { echo "Missing app-version meta in $f"; exit 1; }
+            ver=$(printf '%s' "$meta" | sed -E 's/.*content="([^"]+)".*/\1/')
+            esc=${ver//./\\.}
+            grep -q "<title>.*v${esc}</title>" "$f" || { echo "Title version mismatch in $f (expected v$ver)"; exit 1; }
+            grep -q ">v${esc}</span>" "$f" || { echo "Header version badge mismatch in $f (expected v$ver)"; exit 1; }
+            versions+=("$ver")
           done
-          echo "All HTML files look good."
+          [ "${versions[0]}" = "${versions[1]}" ] || { echo "Version mismatch between HTML files: ${versions[0]} vs ${versions[1]}"; exit 1; }
+          echo "Versions consistent: v${versions[0]}"
 
-      - name: Verify cross-links between pages
+      - name: Verify each page is standalone
         run: |
-          grep -q "Sen_walk_run.html" Sen_Travel_Video_Maker_Cached.html || { echo "Broken link to Sen_walk_run.html"; exit 1; }
-          grep -q "Sen_Travel_Video_Maker_Cached.html" Sen_walk_run.html || { echo "Broken link to Sen_Travel_Video_Maker_Cached.html"; exit 1; }
-          echo "Cross-page navigation verified."
+          set -euo pipefail
+          fail=0
+          if grep -nH "Sen_walk_run.html" Sen_Travel_Video_Maker_Cached.html; then
+            echo "Long Travels page must not link to Sen_walk_run.html"
+            fail=1
+          fi
+          if grep -nH "Sen_Travel_Video_Maker_Cached.html" Sen_walk_run.html; then
+            echo "Walk/Run/Cycle page must not link to Sen_Travel_Video_Maker_Cached.html"
+            fail=1
+          fi
+          if grep -nHE 'href="[^"]*\.html"' Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html; then
+            echo "Pages must not link to other local HTML pages"
+            fail=1
+          fi
+          [ "$fail" -eq 0 ] || exit 1
+          echo "Both pages are standalone."
