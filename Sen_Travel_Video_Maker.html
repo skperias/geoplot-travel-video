@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="app-version" content="1.2.2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://router.project-osrm.org https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Sen Long Travels Video Maker v1.2.2</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
 <style>
 :root{color-scheme:dark;--bg:#070a10;--surface:#0f1622;--surface-2:#141d2c;--border:rgba(148,163,184,.15);--border-strong:rgba(148,163,184,.28);--text:#eef2f7;--muted:#8b9ab0;--accent:#f6c453;--accent-2:#fb923c;--ok:#34d399;--err:#f87171;--radius:14px}
 *{box-sizing:border-box}
@@ -154,6 +155,7 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
 </div>
 <script>
 let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=(t,cls)=>{const m=$('msg');m.textContent=t;m.className=cls||''};let FPS=30;
+const MAX_FILE_BYTES=100*1024*1024,MAX_SEGMENTS=200000,MAX_POINTS=250000,MAX_TRIPS=1000,MAX_PLACES=300,MAX_VIDEO_SECONDS=900,CACHE_TTL_MS=30*24*3600*1000;
 const clamp=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const monthRange=(a,b)=>{const p=v=>{const [y,m]=String(v||'').split('-').map(Number);return y&&m?Date.UTC(y,m-1,1):NaN};const s=p(a),e=p(b);if(!Number.isFinite(s)||!Number.isFinite(e)||s>e)return null;const d=new Date(e);return[s,Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,23,59,59,999)]};
 const setBar=k=>{const b=$('barFill');if(b)b.style.width=(Math.min(1,Math.max(0,k))*100).toFixed(1)+'%'};
@@ -191,16 +193,19 @@ layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe8cf'}},
 {id:'home',type:'fill',source:'h',paint:{'fill-color':'#c9c9bd'}}]}});
 
 const ll=s=>{const [a,b]=s.replace(/°/g,'').split(',').map(Number);return[b,a]};
+const valid=p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[1])<=90&&Math.abs(p[0])<=180;
 const homeLoc=f=>typeof f==='string'?f:f?.latLng||f;
 function parse(j,R,fromMs,toMs){
  const all=j.semanticSegments;
  if(!all||!Array.isArray(all))throw Error('Invalid Timeline.json format: missing semanticSegments array.');
+ if(all.length>MAX_SEGMENTS)throw Error('Timeline file has too many segments to process safely (max '+MAX_SEGMENTS+').');
  const S=all.filter(s=>{const t=Date.parse(s.startTime);return t>=fromMs&&t<=toMs});
  let h=homeLoc((j.userLocationProfile?.frequentPlaces||[]).find(f=>f.label==='HOME')?.placeLocation);
  if(!h){const c={};for(const s of S){const v=s.visit?.topCandidate;if(v&&/HOME/.test(v.semanticType)){const k=homeLoc(v.placeLocation);if(k)c[k]=(c[k]||0)+1}}h=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}
  if(!h)throw Error('No home location found in Timeline data.');
- const home=ll(h),an=Math.abs(Math.sin(home[0]*913+home[1]*377))*6.283,off=R*.35/111,mask=[home[0]+off/Math.cos(home[1]*Math.PI/180)*Math.cos(an),home[1]+off*Math.sin(an)];
- const pts=[],trains=[],vis=[],add=(t,s)=>{const ms=Date.parse(t);if(Number.isFinite(ms))pts.push({t:ms,p:ll(s)})};
+ const home=ll(h);if(!valid(home))throw Error('Invalid home location in Timeline data.');
+ const an=Math.abs(Math.sin(home[0]*913+home[1]*377))*6.283,off=R*.35/111,mask=[home[0]+off/Math.cos(home[1]*Math.PI/180)*Math.cos(an),home[1]+off*Math.sin(an)];
+ const pts=[],trains=[],vis=[],add=(t,s)=>{const ms=Date.parse(t),p=ll(s);if(Number.isFinite(ms)&&valid(p)){if(pts.length>=MAX_POINTS)throw Error('Timeline file has too many path points to process safely (max '+MAX_POINTS+').');pts.push({t:ms,p})}};
  // Long travel modes allowed: motor bike, bus, car, train, subway/tram, flight (exclude walking, running, cycling)
  const longTravelTypes=new Set(['IN_PASSENGER_VEHICLE','CAR','IN_BUS','BUS','IN_TRAIN','TRAIN','LONG_DISTANCE_TRAIN','IN_SUBWAY','SUBWAY','IN_TRAM','TRAM','MOTORCYCLING','FLYING']);
  const directTypes=new Set(['IN_TRAIN','TRAIN','LONG_DISTANCE_TRAIN','IN_SUBWAY','SUBWAY','IN_TRAM','TRAM','FLYING']);
@@ -213,10 +218,11 @@ function parse(j,R,fromMs,toMs){
   }
   for(const p of s.timelinePath||[])if(isLong)add(p.time,p.point);
   const v=s.visit?.topCandidate?.placeLocation?.latLng;
-  if(v){
-   add(s.startTime,v);add(s.endTime,v);
-   const vv=ll(v);
-   if(km(vv,home)>20&&km(vv,mask)>R)vis.push({h:(Date.parse(s.endTime)-Date.parse(s.startTime))/36e5,p:vv});
+  if(v){const vv=ll(v);
+   if(valid(vv)){
+    add(s.startTime,v);add(s.endTime,v);
+    if(km(vv,home)>20&&km(vv,mask)>R)vis.push({h:(Date.parse(s.endTime)-Date.parse(s.startTime))/36e5,p:vv});
+   }
   }
  }
  pts.sort((a,b)=>a.t-b.t);
@@ -231,17 +237,19 @@ function parse(j,R,fromMs,toMs){
    if(km(x.p,mask)<R||km(y.p,mask)<R){br=true;continue}
    const k=trains.some(r=>r[0]<=x.t&&y.t<=r[1])?'t':km(x.p,y.p)>10?'e':'r',l=segs.at(-1);
    if(!br&&l.k===k)l.p.push(y.p);else segs.push({k,p:[x.p,y.p]});br=false}
-  if(segs.length)trips.push({s:segs});i=Math.max(i,b)}
+  if(segs.length){if(trips.length>=MAX_TRIPS)throw Error('Too many trips to process safely (max '+MAX_TRIPS+').');trips.push({s:segs})}i=Math.max(i,b)}
  const places=[];
  for(const v of vis.sort((a,b)=>b.h-a.h)){const p=places.find(p=>km(p.c,v.p)<=20);if(p)p.h+=v.h;else places.push({c:v.p,h:v.h})}
- return{mask,radius:R,trips,places:places.filter(p=>p.h>=.4)}}
+ const outPlaces=places.filter(p=>p.h>=.4);
+ if(outPlaces.length>MAX_PLACES)throw Error('Too many destinations to name safely (max '+MAX_PLACES+').');
+ return{mask,radius:R,trips,places:outPlaces}}
 
 let hits=0,asked=0;
 const dbp=new Promise(r=>{try{const q=indexedDB.open('sen-travel-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 async function store(mode,op){const db=await dbp;if(!db)return;return new Promise(r=>{try{const t=db.transaction('c',mode),q=op(t.objectStore('c'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r()}catch(e){r()}})}
 async function getJSON(u){
- const old=await store('readonly',c=>c.get(u));if(old){hits++;return old}
- for(let i=0;i<2;i++){await sleep(1100);asked++;try{const r=await fetch(u);if(r.ok){const j=await r.json();if(j.code==='Ok'||j.features?.length)await store('readwrite',c=>c.put(j,u));return j}}catch(e){}}
+ const old=await store('readonly',c=>c.get(u));if(old&&typeof old==='object'&&'d' in old&&Number.isFinite(old.t)&&Date.now()-old.t<CACHE_TTL_MS){hits++;return old.d}
+ for(let i=0;i<2;i++){await sleep(1100);asked++;try{const r=await fetch(u);if(r.ok){const j=await r.json();if(j.code==='Ok'||j.features?.length)await store('readwrite',c=>c.put({t:Date.now(),d:j},u));return j}}catch(e){}}
  return null}
 let trips=[],total=0;
 const sleep=ms=>new Promise(r=>later(r,ms));
@@ -267,6 +275,7 @@ async function prepare(){
   t.a=w;w+=sec*Math.max(1,hit.length);t.b=w;
   hit.forEach(x=>{if(!seen.has(x.n)){seen.add(x.n);x.n.s=t.a+(t.b-t.a)*x.at/t.len}});
   const b=new maplibregl.LngLatBounds();t.parts.forEach(q=>q.p.forEach(p=>b.extend(p)));t.z=Math.max(7.2,Math.min(10,map.cameraForBounds(b,{padding:70}).zoom))});
+ if(w>MAX_VIDEO_SECONDS)throw Error('Video would be too long ('+Math.round(w)+' s). Maximum is '+MAX_VIDEO_SECONDS+' s; shorten the date range or reduce seconds per stop.');
  END=w;N=Math.ceil((END+5)*FPS);
  const c=[];for(let a=0;a<=360;a+=6){const r=a*Math.PI/180;c.push([D.mask[0]+D.radius/111/Math.cos(D.mask[1]*Math.PI/180)*Math.cos(r),D.mask[1]+D.radius/111*Math.sin(r)])}
  map.getSource('h').setData(fc([{type:'Feature',geometry:{type:'Polygon',coordinates:[c]}}]));
@@ -364,6 +373,7 @@ $('load').onclick=async()=>{
  const f=$('file').files[0];
  if(!f)return say('Please choose a Timeline JSON file.','error');
  if(!f.name.toLowerCase().endsWith('.json'))return say('Error: Only .json files are accepted.','error');
+ if(f.size>MAX_FILE_BYTES)return say(`Error: File is too large (${(f.size/1048576).toFixed(1)} MB). Maximum is ${MAX_FILE_BYTES/1048576} MB.`,'error');
  $('load').disabled=true;$('go').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
  try{
   hits=asked=0;say('Reading and validating file…');
