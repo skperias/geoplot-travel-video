@@ -64,18 +64,21 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 - **Routing**: [OSRM](http://project-osrm.org/) for Long Travels driving segments; [FOSSGIS OSRM](https://routing.openstreetmap.de/) foot/bike profiles for walking, running, and cycling.
 - **Geocoding**: [Photon](https://photon.komoot.io/) reverse geocoding for place names.
 - **Video encoding**: WebCodecs API (`VideoEncoder`) and [mp4-muxer](https://github.com/omega-point/mp4-muxer) v5.2.1.
-- **Storage**: IndexedDB caches API responses. Long Travels caches OSRM routes and Photon names; Walk/Run/Cycle caches OSRM foot/bike routes and Photon names.
+- **Storage**: IndexedDB caches API responses. Long Travels caches OSRM routes and Photon names; Walk/Run/Cycle caches OSRM foot/bike routes and Photon names. Cache entries expire after 30 days.
+- **Security hardening**: CDN scripts and styles are pinned with Subresource Integrity (SRI), and each page enforces a Content-Security-Policy restricting scripts and network destinations.
 
 ## 🔒 Privacy & Security
 
 - **No file uploads**: input files are processed entirely in your browser and are never sent to a server.
 - **External API calls**: the apps request map tiles, OSRM/FOSSGIS routes, and Photon place names. These requests send coordinates but no personal identity.
-- **Home masking**: the private radius keeps the home vicinity (or the start point for Strava tracks) out of the rendered video.
+- **Home masking**: the private radius keeps the home vicinity (or the start point for Strava tracks) out of the rendered video; hidden points are also excluded from routing and reverse-geocoding requests (map tile requests still reveal the viewed region).
+- **Local cache**: routed paths and place names stay in browser IndexedDB for up to 30 days. Use **Clear saved roads/cache** to delete them immediately.
+- **Input limits**: files over 100 MB, tracks over 250,000 points, more than 1,000 trips/activities, 300 named destinations, or videos longer than 15 minutes are rejected to protect browser stability.
 - **Internet required at runtime**: map tiles, terrain, and the CDN-hosted libraries are fetched over the network even though the HTML file is local.
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.2**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.3**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
