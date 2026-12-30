@@ -21,7 +21,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 
 - **Automatic road routing**: uses OSRM to snap driving/bus/motorcycle segments to roads. Train, subway/tram, and flight legs are shown as dashed estimated lines.
 - **3D globe visualization**: MapLibre GL globe projection with terrain exaggeration and custom styling.
-- **4K route overview**: after rendering, a 3840×2160 PNG of every route (with destination labels) is generated and offered for opening in a new tab, where you can zoom in/out or save it.
+- **Google Maps route map**: **Download route map (Google Maps KML)** exports every route as a separate colored line (plus destination markers) in a KML file. Import the KML into Google My Maps (`google.com/maps/d`) or open it in Google Earth to zoom and inspect each trip independently. It runs as a separate action and does not require rendering the MP4 first.
 - **Smart naming**: identifies cities and landmarks via Photon reverse geocoding, with editable names before rendering.
 - **Privacy first**: the private radius hides the home area; configurable from 3 km to 20 km.
 - **Intelligent caching**: routed paths and place names are cached in IndexedDB for fast re-renders and fewer API calls.
@@ -34,6 +34,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 3. Choose the file, pick the **From month / To month** range, set seconds per stop and private radius, and choose quality.
 4. Click **Read file**, review/edit destination names, then click **Make MP4**.
 5. When rendering reaches 100%, click **Save video** to download `long_travels.mp4`.
+6. To explore the routes instead, click **Download route map (Google Maps KML)**, then import `long_travels_routes.kml` into Google My Maps or open it in Google Earth.
 
 ### 2. Walk, Run & Cycle — `Sen_Walk_Run_Cycle_Video_Maker.html`
 
@@ -41,7 +42,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 - **Street-level basemap**: uses the OpenFreeMap Positron vector street style (roads, footpaths, buildings, labels) instead of terrain shading.
 - **Street-following walk/run/cycle routes**: sparse Google Timeline activity points are routed through FOSSGIS OSRM using the foot profile for walking/running and the bike profile for cycling, so lines follow footpaths and cycleways. Dashed lines mark activities that could not be routed. GPX/TCX/CSV tracks already contain dense recorded points and are drawn as recorded.
-- **4K route overview**: after rendering, a 3840×2160 PNG of every activity route (with destination labels) is generated and offered for opening in a new tab, where you can zoom in/out or save it.
+- **Google Maps route map**: **Download route map (Google Maps KML)** exports every activity route as a separate colored line (plus destination markers) in a KML file. Import the KML into Google My Maps (`google.com/maps/d`) or open it in Google Earth to zoom and inspect each activity independently. It runs as a separate action and does not require rendering the MP4 first.
 - **Google Timeline input**: `Timeline.json` filtered to `WALKING`, `RUNNING`, and `CYCLING` activity segments. The Date Range controls filter the timeline.
 - **Strava / track file input**: an individual activity exported as **GPX**, **TCX**, or a **CSV** with `latitude` and `longitude` columns. If a CSV has a header, the column names are detected; headerless `lat,lon` files also work.
 - **Not parsed directly**: FIT, GZ, and ZIP archives. Export an individual GPX/TCX activity from Strava instead of uploading the full account archive.
@@ -56,6 +57,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 3. For Google Timeline, choose the From/To month range. For GPX/TCX/CSV, the date range is not used.
 4. Set seconds per stop, private radius, and quality, then click **Read file**.
 5. Review/edit destination names, click **Make MP4**, and click **Save video** to download `walk_run_history.mp4`.
+6. To explore the routes instead, click **Download route map (Google Maps KML)**, then import `walk_run_routes.kml` into Google My Maps or open it in Google Earth.
 
 ## 🛠️ Technical Details
 
@@ -78,7 +80,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.2.3**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.3.0**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
