@@ -17,7 +17,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-artifacts
-          cp Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html README.md release-artifacts/
+          cp Sen_Travel_Video_Maker.html Sen_walk_run.html README.md release-artifacts/
           (cd release-artifacts && zip -r "../Sen-Travel-Video-Maker-${GITHUB_REF_NAME#v}.zip" .)
           ls -lh Sen-Travel-Video-Maker-*.zip
 
@@ -28,6 +28,6 @@ jobs:
           files: |
             Sen-Travel-Video-Maker-*.zip
             Sen_walk_run.html
-            Sen_Travel_Video_Maker_Cached.html
+            Sen_Travel_Video_Maker.html
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
