@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.1">
+<meta name="app-version" content="1.3.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://routing.openstreetmap.de https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sen Walk, Run &amp; Cycle History Maker v1.3.1</title>
+<title>Sen Walk, Run &amp; Cycle History Maker v1.3.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
@@ -85,7 +85,7 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
     <header class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18c5-1 4-9 10-11"/><path d="M14 4h5v5"/></svg></div>
       <div>
-        <h1>Walk, Run &amp; Cycle <span class="version">v1.3.1</span></h1>
+        <h1>Walk, Run &amp; Cycle <span class="version">v1.3.2</span></h1>
         <p class="brand-sub">Personal activity history videos from Google Timeline or Strava exports</p>
       </div>
     </header>
@@ -187,8 +187,35 @@ window.requestAnimationFrame=cb=>{const id=++fid;frames.add(id);const run=()=>{i
 window.cancelAnimationFrame=id=>frames.delete(id);
 const cores=navigator.hardwareConcurrency||4;
 maplibregl.setWorkerCount?.(Math.max(2,Math.min(8,cores-1)));maplibregl.setMaxParallelImageRequests?.(32);
-const map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0,
-style:'https://tiles.openfreemap.org/styles/positron'});
+let map,mapErr='';
+try{
+ map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0});
+ map.on('error',e=>{const m=String(e?.error?.message||e?.error||e);if(m&&!mapErr)mapErr=m});
+ map.on('webglcontextlost',()=>{mapErr='WebGL context lost'});
+ map.setGlyphs?.('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf');
+ const sources={osm:{type:'vector',url:'https://tiles.openfreemap.org/planet'},t:{type:'geojson',data:fc([])},d:{type:'geojson',data:fc([])},h:{type:'geojson',data:fc([])}};
+ for(const k in sources)map.addSource(k,sources[k]);
+ const routeLayers=[
+  {id:'casing',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0f172a','line-width':7,'line-opacity':.55}},
+  {id:'glow',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':12,'line-blur':7,'line-opacity':.35}},
+  {id:'line',type:'line',source:'t',filter:['!',['get','e']],paint:{'line-color':['get','c'],'line-width':4}},
+  {id:'est',type:'line',source:'t',filter:['get','e'],paint:{'line-color':['get','c'],'line-width':3.5,'line-dasharray':[1.5,1.5]}}];
+ const doneLayers=routeLayers.map(l=>({...l,id:l.id+'-done',source:'d'}));
+ const layers=[
+  {id:'bg',type:'background',paint:{'background-color':'#f2f3f0'}},
+  {id:'park',type:'fill',source:'osm','source-layer':'park',paint:{'fill-color':'#e6e9e5'}},
+  {id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#c2c8ca'}},
+  {id:'wood',type:'fill',source:'osm','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-color':'#dce0dc'}},
+  {id:'building',type:'fill',source:'osm','source-layer':'building',paint:{'fill-color':'#eaeae5','fill-outline-color':'#dbdbda','fill-opacity':.8}},
+  {id:'waterway',type:'line',source:'osm','source-layer':'waterway',paint:{'line-color':'#bcc4c7','line-width':1}},
+  {id:'road-minor',type:'line',source:'osm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary','secondary','tertiary'],false,true],paint:{'line-color':'#fff','line-width':1.1}},
+  {id:'road-major',type:'line',source:'osm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary'],true,false],paint:{'line-color':'#fff','line-width':1.8}},
+  {id:'border',type:'line',source:'osm','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':'#b8b8b8','line-width':.8,'line-dasharray':[3,2]}},
+  {id:'home',type:'fill',source:'h',paint:{'fill-color':'#7c3aed','fill-opacity':.10,'fill-outline-color':'#7c3aed'}},
+  ...doneLayers,...routeLayers,
+  {id:'town',type:'symbol',source:'osm','source-layer':'place',filter:['match',['get','class'],['city','town'],true,false],layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#333','text-halo-color':'#fff','text-halo-width':1.2}}];
+ for(const l of layers)map.addLayer(l);
+}catch(err){say('Failed: '+err.message+'. WebGL is required for the map; enable WebGL/hardware acceleration or use desktop Chrome or Edge.','error');throw err}
 
 const ll=s=>{const [a,b]=s.replace(/°/g,'').split(',').map(Number);return[b,a]};
 const valid=p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[1])<=90&&Math.abs(p[0])<=180;
@@ -441,20 +468,6 @@ $('go').onclick=async()=>{
  finally{unlockRender()}
 };
 $('clear').onclick=async()=>{await store('readwrite',c=>c.clear());say('Saved cache deleted.','ok')};
-const ready=new Promise(r=>map.on('load',()=>{
- map.addSource('t',{type:'geojson',data:fc([])});map.addSource('d',{type:'geojson',data:fc([])});map.addSource('h',{type:'geojson',data:fc([])});
- const firstSymbol=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
- const add=l=>firstSymbol?map.addLayer(l,firstSymbol):map.addLayer(l);
- add({id:'home',type:'fill',source:'h',paint:{'fill-color':'#7c3aed','fill-opacity':.10,'fill-outline-color':'#7c3aed'}});
- const routeLayers=[
-  {id:'casing',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0f172a','line-width':7,'line-opacity':.55}},
-  {id:'glow',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':12,'line-blur':7,'line-opacity':.35}},
-  {id:'line',type:'line',source:'t',filter:['!',['get','e']],paint:{'line-color':['get','c'],'line-width':4}},
-  {id:'est',type:'line',source:'t',filter:['get','e'],paint:{'line-color':['get','c'],'line-width':3.5,'line-dasharray':[1.5,1.5]}}];
- for(const l of routeLayers)add(l);
- for(const l of routeLayers)add({...l,id:l.id+'-done',source:'d'});
- r()}));
-const waitReady=()=>Promise.race([ready,new Promise((_,rej)=>setTimeout(()=>rej(Error('Map did not finish loading. Check your internet connection and WebGL support in this browser, then reload.')),60000))]);
 async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  const src=[
   `const MAX_SEGMENTS=${MAX_SEGMENTS},MAX_POINTS=${MAX_POINTS},MAX_TRIPS=${MAX_TRIPS},MAX_PLACES=${MAX_PLACES};`,
@@ -544,8 +557,6 @@ $('load').onclick=async()=>{
   D.places.forEach((p,i)=>{const e=document.createElement('input');e.value=p.n;e.placeholder='Destination '+(i+1);e.setAttribute('aria-label','Name for destination '+(i+1));e.oninput=()=>p.n=e.value;wrap.appendChild(e)});
   if(D.places.length)$('names').replaceChildren(Object.assign(document.createElement('p'),{className:'hint',textContent:'Edit or clear any name:'}),wrap);
   else $('names').replaceChildren(Object.assign(document.createElement('p'),{className:'empty-note',textContent:'No destinations found along these tracks.'}));
-  setBar(0.75);say('Preparing map…');
-  await waitReady();
   trips=[];failed=0;await prepare();const note=` Downloaded ${asked}, reused ${hits}.`;hits=asked=0;
   if(!trips.length)throw Error('No visible activity tracks remain after applying the private radius. Reduce the radius and try again.');
   setBar(1);say(`Ready: ${trips.length} activities, ${total.toFixed(2)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} activities could not be street-routed (dashed).`:'')+note,'ok');

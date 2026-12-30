@@ -40,7 +40,7 @@ Turns a Google Timeline JSON export into a cinematic globe video of longer-dista
 
 Turns daily walking, running, and cycling history into a vertical activity summary video.
 
-- **Street-level basemap**: uses the OpenFreeMap Positron vector street style (roads, footpaths, buildings, labels) instead of terrain shading.
+- **Street-level basemap**: uses a light inline OpenFreeMap vector basemap (roads, footpaths, buildings, labels) instead of terrain shading.
 - **Street-following walk/run/cycle routes**: sparse Google Timeline activity points are routed through FOSSGIS OSRM using the foot profile for walking/running and the bike profile for cycling, so lines follow footpaths and cycleways. Dashed lines mark activities that could not be routed. GPX/TCX/CSV tracks already contain dense recorded points and are drawn as recorded.
 - **Google Maps route map**: **Download route map (Google Maps KML)** exports every activity route as a separate colored line (plus destination markers) in a KML file. Import the KML into Google My Maps (`google.com/maps/d`) or open it in Google Earth to zoom and inspect each activity independently. It runs as a separate action and does not require rendering the MP4 first.
 - **Google Timeline input**: `Timeline.json` filtered to `WALKING`, `RUNNING`, and `CYCLING` activity segments. The Date Range controls filter the timeline.
@@ -62,12 +62,12 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 ## 🛠️ Technical Details
 
 - **Core stack**: standalone HTML + inline JavaScript/CSS, no build step, no server.
-- **Mapping**: [MapLibre GL](https://maplibre.org/) v5.6.0. Long Travels uses globe projection and terrain styling (tiles from OpenFreeMap; terrain from Mapzen/AWS Terrain Tiles). Walk/Run/Cycle uses OpenFreeMap's Positron street-level vector style.
+- **Mapping**: [MapLibre GL](https://maplibre.org/) v5.6.0. Long Travels uses globe projection and terrain styling (tiles from OpenFreeMap; terrain from Mapzen/AWS Terrain Tiles). Walk/Run/Cycle uses an inline light OpenFreeMap vector style. Both maps are initialized synchronously without waiting for remote style JSON, so file loading works even if map tile CDNs are slow or blocked.
 - **Routing**: [OSRM](http://project-osrm.org/) for Long Travels driving segments; [FOSSGIS OSRM](https://routing.openstreetmap.de/) foot/bike profiles for walking, running, and cycling.
 - **Geocoding**: [Photon](https://photon.komoot.io/) reverse geocoding for place names.
 - **Video encoding**: WebCodecs API (`VideoEncoder`) and [mp4-muxer](https://github.com/omega-point/mp4-muxer) v5.2.1.
 - **Storage**: IndexedDB caches API responses. Long Travels caches OSRM routes and Photon names; Walk/Run/Cycle caches OSRM foot/bike routes and Photon names. Cache entries expire after 30 days.
-- **Mobile performance**: Timeline JSON reading, parsing, and segment processing run in a background Web Worker so the page stays responsive and uses an extra CPU core; progress and map-load stages are shown in the status bar. Routing/geocoding remain rate-limited external API calls.
+- **Mobile performance**: Timeline JSON reading, parsing, and segment processing run in a background Web Worker so the page stays responsive and uses an extra CPU core; parse stages are shown in the status bar. Routing/geocoding remain rate-limited external API calls.
 - **Security hardening**: CDN scripts and styles are pinned with Subresource Integrity (SRI), and each page enforces a Content-Security-Policy restricting scripts and network destinations.
 
 ## 🔒 Privacy & Security
@@ -81,7 +81,7 @@ Turns daily walking, running, and cycling history into a vertical activity summa
 
 ## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.3.1**.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.3.2**.
 - **Branches**:
   - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
   - `develop`: protected integration branch; feature work arrives via Pull Requests.
