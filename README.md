@@ -1,62 +1,81 @@
-# 🌍 Sen Travel Video Maker
+# 🌍 Sen Travel & Activity Video Makers
 
-A browser-based tool that transforms your Google Timeline JSON export into a cinematic, vertical MP4 travel map video—perfect for Instagram Reels, YouTube Shorts, or TikTok.
+Two standalone, browser-based tools that turn location history into vertical MP4 map videos for Instagram Reels, YouTube Shorts, or TikTok.
 
-## ✨ Key Features
+Each HTML file is **fully independent**: download it, open it directly in a desktop browser, and use it. There is no build step, no backend, and no cross-link or shared file dependency between the two pages.
 
-- **Automatic Path Routing**: Uses OSRM to snap your coordinates to actual roads for a realistic travel path.
-- **3D Globe Visualization**: Beautiful 3D globe projection with terrain exaggeration and custom styling.
-- **Privacy First**: Set a "Private Radius" to automatically hide all movements and locations near your home.
-- **Smart Naming**: Automatically identifies cities and landmarks you visited using reverse geocoding.
-- **Client-Side Rendering**: Your data stays in your browser. The video is encoded locally using the WebCodecs API.
-- **Intelligent Caching**: Caches routed paths and place names in your browser's local database (IndexedDB) for lightning-fast re-renders and reduced API calls.
-- **Self-Sustained**: No LLMs, no backend servers, no complex setup. Just a single HTML file.
+## 📦 The Two Pages
 
-## 🚀 How to Use
+### 1. Long Travels — `Sen_Travel_Video_Maker_Cached.html`
 
-### 1. Get Your Data
-1. **Primary Method (Android Phones)**: On Android phones, go to **Android Settings -> Location -> Timeline -> Location Services -> Timeline -> Export Timeline Data** to obtain your `Timeline.json`.
-2. **Alternative Method (Google Takeout)**: Export your **Timeline JSON** from [Google Takeout](https://takeout.google.com/) (ensure you include Location History / Timeline data).
+Turns a Google Timeline JSON export into a cinematic globe video of longer-distance travel: **motor bike, bus, car, train, subway/tram, and flight**.
 
-### 2. Run the Tool
-1. Open `Sen_Travel_Video_Maker_Cached.html` in a modern web browser.
-   - **Recommended**: Google Chrome or Microsoft Edge (required for the hardware video encoding support).
-2. **Upload**: Click "Choose File" and select your Timeline JSON.
-3. **Configure**:
-   - **Seconds per destination**: How long the camera pauses at each major stop.
-   - **Private radius (km)**: Distance around your home to ignore (for privacy).
-   - **Year**: The specific year of travel you want to visualize.
-   - **Quality**: Choose between **Fast (720p)** or **Full (1080p)**.
-4. **Read File**: Click `1. Read file`. The tool will process your data and fetch road geometries.
-5. **Review Names**: The tool will suggest names for the places you visited. You can edit these in the text boxes provided.
-6. **Render**: Click `2. Make MP4`. 
+- **Automatic road routing**: uses OSRM to snap driving/bus/motorcycle segments to roads. Train, subway/tram, and flight legs are shown as dashed estimated lines.
+- **3D globe visualization**: MapLibre GL globe projection with terrain exaggeration and custom styling.
+- **4K route overview**: after rendering, a 3840×2160 PNG of every route (with destination labels) is generated and offered for opening in a new tab, where you can zoom in/out or save it.
+- **Smart naming**: identifies cities and landmarks via Photon reverse geocoding, with editable names before rendering.
+- **Privacy first**: the private radius hides the home area; configurable from 3 km to 20 km.
+- **Intelligent caching**: routed paths and place names are cached in IndexedDB for fast re-renders and fewer API calls.
+- **Client-side video encoding**: encoded locally with WebCodecs and mp4-muxer.
 
-### 3. Save Your Video
-Once the rendering progress reaches 100%, a **"Save video"** link will appear. Click it to download your `.mp4` file.
+**How to use**
+
+1. Get `Timeline.json` from **Android Settings → Location → Timeline → Location Services → Timeline → Export Timeline Data**, or from Google Takeout.
+2. Open `Sen_Travel_Video_Maker_Cached.html` in desktop Chrome or Edge.
+3. Choose the file, pick the **From month / To month** range, set seconds per stop and private radius, and choose quality.
+4. Click **Read file**, review/edit destination names, then click **Make MP4**.
+5. When rendering reaches 100%, click **Save video** to download `long_travels.mp4`.
+
+### 2. Walk, Run & Cycle — `Sen_walk_run.html`
+
+Turns daily walking, running, and cycling history into a vertical activity summary video.
+
+- **Street-level basemap**: uses the OpenFreeMap Positron vector street style (roads, footpaths, buildings, labels) instead of terrain shading.
+- **Street-following walk/run/cycle routes**: sparse Google Timeline activity points are routed through FOSSGIS OSRM using the foot profile for walking/running and the bike profile for cycling, so lines follow footpaths and cycleways. Dashed lines mark activities that could not be routed. GPX/TCX/CSV tracks already contain dense recorded points and are drawn as recorded.
+- **4K route overview**: after rendering, a 3840×2160 PNG of every activity route (with destination labels) is generated and offered for opening in a new tab, where you can zoom in/out or save it.
+- **Google Timeline input**: `Timeline.json` filtered to `WALKING`, `RUNNING`, and `CYCLING` activity segments. The Date Range controls filter the timeline.
+- **Strava / track file input**: an individual activity exported as **GPX**, **TCX**, or a **CSV** with `latitude` and `longitude` columns. If a CSV has a header, the column names are detected; headerless `lat,lon` files also work.
+- **Not parsed directly**: FIT, GZ, and ZIP archives. Export an individual GPX/TCX activity from Strava instead of uploading the full account archive.
+- **Destinations**: clustered within a 30 m destination diameter, with Photon place names that can be edited before rendering.
+- **Privacy radius**: configurable from 50 m to 1000 m. For Google Timeline it masks the home area; for Strava/GPX files it masks the area around the first track point.
+- **Client-side video encoding**: encoded locally with WebCodecs and mp4-muxer.
+
+**How to use**
+
+1. Open `Sen_walk_run.html` in desktop Chrome or Edge.
+2. Select **Google Timeline** or **Strava / track file** and pick the matching file.
+3. For Google Timeline, choose the From/To month range. For GPX/TCX/CSV, the date range is not used.
+4. Set seconds per stop, private radius, and quality, then click **Read file**.
+5. Review/edit destination names, click **Make MP4**, and click **Save video** to download `walk_run_history.mp4`.
 
 ## 🛠️ Technical Details
 
-- **Core Stack**: Single HTML file using JavaScript and HTML5.
-- **Mapping**: [MapLibre GL](https://maplibre.org/) (v5.6.0) with custom globe and terrain styles.
-- **Routing**: [OSRM](http://project-osrm.org/) public router.
-- **Geocoding**: [Photon](https://photon.komoot.io/) reverse geocoding.
-- **Video Encoding**: WebCodecs API (`VideoEncoder`) & [mp4-muxer](https://github.com/omega-point/mp4-muxer).
-- **Storage**: IndexedDB for caching API responses.
+- **Core stack**: standalone HTML + inline JavaScript/CSS, no build step, no server.
+- **Mapping**: [MapLibre GL](https://maplibre.org/) v5.6.0. Long Travels uses globe projection and terrain styling (tiles from OpenFreeMap; terrain from Mapzen/AWS Terrain Tiles). Walk/Run/Cycle uses OpenFreeMap's Positron street-level vector style.
+- **Routing**: [OSRM](http://project-osrm.org/) for Long Travels driving segments; [FOSSGIS OSRM](https://routing.openstreetmap.de/) foot/bike profiles for walking, running, and cycling.
+- **Geocoding**: [Photon](https://photon.komoot.io/) reverse geocoding for place names.
+- **Video encoding**: WebCodecs API (`VideoEncoder`) and [mp4-muxer](https://github.com/omega-point/mp4-muxer) v5.2.1.
+- **Storage**: IndexedDB caches API responses. Long Travels caches OSRM routes and Photon names; Walk/Run/Cycle caches OSRM foot/bike routes and Photon names.
 
 ## 🔒 Privacy & Security
 
-- **No Server Uploads**: Your JSON file is processed entirely within your browser. It is **never** uploaded to a server.
-- **External API Calls**: The app makes requests to OSRM and Photon for routing and naming. These requests only send coordinates, not your personal identity.
-- **Home Masking**: The "Private Radius" feature ensures your home vicinity is never rendered in the final video.
+- **No file uploads**: input files are processed entirely in your browser and are never sent to a server.
+- **External API calls**: the apps request map tiles, OSRM/FOSSGIS routes, and Photon place names. These requests send coordinates but no personal identity.
+- **Home masking**: the private radius keeps the home vicinity (or the start point for Strava tracks) out of the rendered video.
+- **Internet required at runtime**: map tiles, terrain, and the CDN-hosted libraries are fetched over the network even though the HTML file is local.
 
-## 🌿 Versioning, Releases & Branch Protection
+## 🌿 Versioning, Releases & Branches
 
-- **Versioning**: This repository follows **Semantic Versioning** (`vMAJOR.MINOR.PATCH`, current version: `v1.1.0`).
-- **Branching & Protection**:
-  - `main`: Protected production branch. Direct pushes are disabled; all changes must arrive via Merge Requests (MRs) from `develop` or release branches.
-  - `develop`: Integration branch for new features and updates.
-  - `release/*`: Release candidate branches for stabilizing versioned releases.
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for complete instructions on branch protection setup, MR workflows, and release procedures.
+- **Versioning**: Semantic Versioning (`MAJOR.MINOR.PATCH`), current version **v1.1.0**.
+- **Branches**:
+  - `main`: protected production branch; changes arrive via Pull Requests from `develop` or release branches.
+  - `develop`: protected integration branch; feature work arrives via Pull Requests.
+  - `feature/<name>`: individual features or fixes, merged into `develop` via PR.
+  - `release/vX.Y.Z`: release candidate branches, merged into `main` and re-merged back into `develop`.
+- **Release publishing**: pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which creates a ZIP containing both standalone HTML files and the README and attaches it to the GitHub Release.
+- **CI**: `.github/workflows/ci.yml` checks HTML structure, matching app versions, and that each page remains standalone (no cross-links).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch protection setup, PR workflow, and release procedures.
 
 ## 📝 Future Enhancements
 

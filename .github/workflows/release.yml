@@ -15,16 +15,16 @@ jobs:
 
       - name: Create release archive
         run: |
+          set -euo pipefail
           mkdir -p release-artifacts
           cp Sen_Travel_Video_Maker_Cached.html Sen_walk_run.html README.md release-artifacts/
-          zip -r Sen-Travel-Video-Maker-${GITHUB_REF_NAME#v}.zip release-artifacts/
-          ls -lh release-artifacts/
+          (cd release-artifacts && zip -r "../Sen-Travel-Video-Maker-${GITHUB_REF_NAME#v}.zip" .)
+          ls -lh Sen-Travel-Video-Maker-*.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            release-artifacts/*.zip
+          files: Sen-Travel-Video-Maker-*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
