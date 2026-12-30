@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.1">
+<meta name="app-version" content="1.3.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://router.project-osrm.org https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sen Long Travels Video Maker v1.3.1</title>
+<title>Sen Long Travels Video Maker v1.3.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
@@ -80,7 +80,7 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
     <header class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 8-9s4 4 7 4"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 4v3"/></svg></div>
       <div>
-        <h1>Long Travels <span class="version">v1.3.1</span></h1>
+        <h1>Long Travels <span class="version">v1.3.2</span></h1>
         <p class="brand-sub">Cinematic map videos for motor bike, bus, car, train &amp; flight</p>
       </div>
     </header>
@@ -172,26 +172,36 @@ window.requestAnimationFrame=cb=>{const id=++fid;frames.add(id);const run=()=>{i
 window.cancelAnimationFrame=id=>frames.delete(id);
 const cores=navigator.hardwareConcurrency||4;
 maplibregl.setWorkerCount?.(Math.max(2,Math.min(8,cores-1)));maplibregl.setMaxParallelImageRequests?.(32);
-const map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0,
-style:{version:8,projection:{type:'globe'},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-sources:{dem:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:13,tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
-shade:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:13,tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},tint:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:13,tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
-osm:{type:'vector',url:'https://tiles.openfreemap.org/planet'},t:{type:'geojson',data:fc([])},h:{type:'geojson',data:fc([])}},
-terrain:{source:'dem',exaggeration:1.6},
-layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe8cf'}},
-{id:'tint',type:'color-relief',source:'tint',paint:{'color-relief-color':['interpolate',['linear'],['elevation'],-100,'#9cc7e8',0,'#9cc7e8',1,'#cfe3b4',250,'#dde8bd',600,'#ece3b4',1200,'#d9bd8b',2000,'#bd9a73',3000,'#a99a90',4500,'#ffffff']}},
-{id:'wood',type:'fill',source:'osm','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-color':'#7fae6a','fill-opacity':.45}},
-{id:'hill',type:'hillshade',source:'shade',paint:{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#4a3f2f'}},
-{id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#8fc1e8'}},
-{id:'river',type:'line',source:'osm','source-layer':'waterway',paint:{'line-color':'#8fc1e8','line-width':1}},
-{id:'roads',type:'line',source:'osm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary'],true,false],paint:{'line-color':'#fff','line-width':1.2}},
-{id:'border',type:'line',source:'osm','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':'#8a7a9a','line-width':.8,'line-dasharray':[3,2]}},
-{id:'casing',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#222','line-width':5.5,'line-opacity':.7}},
-{id:'glow',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':11,'line-blur':8,'line-opacity':.8}},
-{id:'line',type:'line',source:'t',filter:['!',['get','e']],paint:{'line-color':['get','c'],'line-width':3}},
-{id:'est',type:'line',source:'t',filter:['get','e'],paint:{'line-color':['get','c'],'line-width':3,'line-dasharray':[1.5,1.5]}},
-{id:'town',type:'symbol',source:'osm','source-layer':'place',filter:['match',['get','class'],['city'],true,false],layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#222','text-halo-color':'#fff','text-halo-width':1.2}},
-{id:'home',type:'fill',source:'h',paint:{'fill-color':'#c9c9bd'}}]}});
+let map,mapErr='';
+try{
+ map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0});
+ map.on('error',e=>{const m=String(e?.error?.message||e?.error||e);if(m&&!mapErr)mapErr=m});
+ map.on('webglcontextlost',()=>{mapErr='WebGL context lost'});
+ map.setProjection?.({type:'globe'});
+ map.setGlyphs?.('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf');
+ const sources={dem:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:13,tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},relief:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:13,tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},osm:{type:'vector',url:'https://tiles.openfreemap.org/planet'},t:{type:'geojson',data:fc([])},d:{type:'geojson',data:fc([])},h:{type:'geojson',data:fc([])}};
+ for(const k in sources)map.addSource(k,sources[k]);
+ const routeLayers=[
+  {id:'casing',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#222','line-width':5.5,'line-opacity':.7}},
+  {id:'glow',type:'line',source:'t',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':11,'line-blur':8,'line-opacity':.8}},
+  {id:'line',type:'line',source:'t',filter:['!',['get','e']],paint:{'line-color':['get','c'],'line-width':3}},
+  {id:'est',type:'line',source:'t',filter:['get','e'],paint:{'line-color':['get','c'],'line-width':3,'line-dasharray':[1.5,1.5]}}];
+ const doneLayers=routeLayers.map(l=>({...l,id:l.id+'-done',source:'d'}));
+ const layers=[
+  {id:'bg',type:'background',paint:{'background-color':'#dfe8cf'}},
+  {id:'tint',type:'color-relief',source:'relief',paint:{'color-relief-color':['interpolate',['linear'],['elevation'],-100,'#9cc7e8',0,'#9cc7e8',1,'#cfe3b4',250,'#dde8bd',600,'#ece3b4',1200,'#d9bd8b',2000,'#bd9a73',3000,'#a99a90',4500,'#ffffff']}},
+  {id:'wood',type:'fill',source:'osm','source-layer':'landcover',filter:['==',['get','class'],'wood'],paint:{'fill-color':'#7fae6a','fill-opacity':.45}},
+  {id:'hill',type:'hillshade',source:'relief',paint:{'hillshade-exaggeration':.6,'hillshade-shadow-color':'#4a3f2f'}},
+  {id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#8fc1e8'}},
+  {id:'river',type:'line',source:'osm','source-layer':'waterway',paint:{'line-color':'#8fc1e8','line-width':1}},
+  {id:'roads',type:'line',source:'osm','source-layer':'transportation',filter:['match',['get','class'],['motorway','trunk','primary'],true,false],paint:{'line-color':'#fff','line-width':1.2}},
+  {id:'border',type:'line',source:'osm','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':'#8a7a9a','line-width':.8,'line-dasharray':[3,2]}},
+  ...doneLayers,...routeLayers,
+  {id:'town',type:'symbol',source:'osm','source-layer':'place',filter:['match',['get','class'],['city'],true,false],layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#222','text-halo-color':'#fff','text-halo-width':1.2}},
+  {id:'home',type:'fill',source:'h',paint:{'fill-color':'#c9c9bd'}}];
+ for(const l of layers)map.addLayer(l);
+ map.setTerrain?.({source:'dem',exaggeration:1.6});
+}catch(err){say('Failed: '+err.message+'. WebGL is required for the map; enable WebGL/hardware acceleration or use desktop Chrome or Edge.','error');throw err}
 
 const ll=s=>{const [a,b]=s.replace(/°/g,'').split(',').map(Number);return[b,a]};
 const valid=p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[1])<=90&&Math.abs(p[0])<=180;
@@ -374,9 +384,6 @@ $('go').onclick=async()=>{
  finally{unlockRender()}
 };
 $('clear').onclick=async()=>{await store('readwrite',c=>c.clear());say('Saved roads and names deleted.','ok')};
-const ready=new Promise(r=>map.on('load',()=>{map.addSource('d',{type:'geojson',data:fc([])});
- for(const l of map.getStyle().layers.filter(l=>l.source==='t'))map.addLayer({...l,id:l.id+'-done',source:'d'},'casing');r()}));
-const waitReady=()=>Promise.race([ready,new Promise((_,rej)=>setTimeout(()=>rej(Error('Map did not finish loading. Check your internet connection and WebGL support in this browser, then reload.')),60000))]);
 async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  const src=[
   `const MAX_SEGMENTS=${MAX_SEGMENTS},MAX_POINTS=${MAX_POINTS},MAX_TRIPS=${MAX_TRIPS},MAX_PLACES=${MAX_PLACES};`,
@@ -449,8 +456,6 @@ $('load').onclick=async()=>{
   D.places.forEach((p,i)=>{const e=document.createElement('input');e.value=p.n;e.placeholder='Destination '+(i+1);e.setAttribute('aria-label','Name for destination '+(i+1));e.oninput=()=>p.n=e.value;wrap.appendChild(e)});
   if(D.places.length)$('names').replaceChildren(Object.assign(document.createElement('p'),{className:'hint',textContent:'Edit or clear any name:'}),wrap);
   else $('names').replaceChildren(Object.assign(document.createElement('p'),{className:'empty-note',textContent:'No named destinations found in this range.'}));
-  setBar(0.75);say('Preparing map…');
-  await waitReady();
   trips=[];failed=0;await prepare();const note=` Downloaded ${asked}, reused ${hits}.`;hits=asked=0;
   if(!trips.length)throw Error('No visible trips remain after applying the private radius. Reduce the radius or widen the date range.');
   setBar(1);say(`Ready: ${trips.length} trips, ${Math.round(total)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} sections could not be routed (dashed).`:'')+note,'ok');
