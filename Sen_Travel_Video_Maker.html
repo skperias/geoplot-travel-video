@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.3">
+<meta name="app-version" content="1.4.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://router.project-osrm.org https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sen Long Travels Video Maker v1.3.3</title>
+<title>Sen Long Travels Video Maker v1.4.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
@@ -26,6 +26,8 @@ body{margin:0;background:radial-gradient(1200px 800px at 80% -10%,rgba(246,196,8
 .guide summary{cursor:pointer;padding:11px 0;font-size:12.5px;font-weight:600;color:#cdd7e4;list-style:none;display:flex;align-items:center;gap:8px}
 .guide summary::-webkit-details-marker{display:none}
 .guide summary::before{content:"?";width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent);background:rgba(246,196,83,.12);border:1px solid rgba(246,196,83,.28);flex:none}
+.guide summary::after{content:"";width:7px;height:7px;margin-left:auto;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none}
+.guide[open] summary::after{transform:rotate(-135deg)}
 .guide ol{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.55}
 .guide code{color:#cbd5e1;background:rgba(148,163,184,.12);padding:1px 5px;border-radius:5px;font-size:11.5px}
 .card{background:linear-gradient(180deg,rgba(20,29,44,.86),rgba(13,19,31,.86));border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
@@ -40,7 +42,9 @@ input,select{width:100%;margin:0;padding:10px 11px;border-radius:10px;border:1px
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(246,196,83,.14)}
 input[type=file]{padding:9px;border-style:dashed;cursor:pointer}
 input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:7px;padding:7px 11px;font:inherit;font-size:12px;font-weight:600;background:rgba(246,196,83,.14);color:var(--accent);cursor:pointer}
-.btn{appearance:none;border:1px solid transparent;border-radius:11px;padding:11px 14px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:transform .12s,filter .15s,border-color .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn{appearance:none;border:1px solid transparent;border-radius:11px;padding:11px 14px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:transform .12s,filter .15s,border-color .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;position:relative;overflow:hidden}
+.btn[aria-busy="true"]{cursor:progress}
+.btn[aria-busy="true"]::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:currentColor;opacity:.45;border-radius:0 3px 3px 0;transition:width .25s}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
 .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#1c1404;box-shadow:0 8px 20px rgba(246,196,83,.14)}
@@ -64,13 +68,16 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
 .stage-top{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .pill{font-size:10.5px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--border-strong);color:#b9c6d8;background:rgba(148,163,184,.06)}
 .preview-frame{position:relative;height:min(76vh,760px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#05070d;border:1px solid rgba(246,196,83,.28);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03),0 0 70px rgba(246,196,83,.08)}
+.preview-frame.wide{aspect-ratio:16/9;height:auto;width:min(100%,calc(min(76vh,760px)*16/9))}
 #out{width:100%;height:100%;display:block}
+.metric-note{margin:0;font-size:12px;color:var(--muted);background:rgba(148,163,184,.06);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.metric-note strong{color:#dbe4ef}
 .preview-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px;text-align:center;background:radial-gradient(360px 300px at 50% 35%,rgba(246,196,83,.12),transparent 70%),linear-gradient(180deg,#0b111b,#070a10);color:#dbe4ef}
 .preview-empty strong{font-size:15px}
 .preview-empty span{font-size:12px;color:var(--muted);line-height:1.45;max-width:220px}
 .preview-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--accent);border:1px solid rgba(246,196,83,.3);background:rgba(246,196,83,.08);margin-bottom:4px}
 .stage-note{margin:0;font-size:11.5px;color:var(--muted)}
-@media (max-width:900px){#app{grid-template-columns:1fr}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--border)}.stage{order:-1;padding:18px 18px 6px}.preview-frame{height:min(44vh,460px)}.stage-note{display:none}}
+@media (max-width:900px){#app{grid-template-columns:1fr}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--border)}.stage{order:-1;padding:18px 18px 6px}.preview-frame{height:min(44vh,460px)}.preview-frame.wide{height:auto;width:min(100%,calc(44vh*16/9))}.stage-note{display:none}}
 </style>
 </head>
 <body>
@@ -80,12 +87,12 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
     <header class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 8-9s4 4 7 4"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 4v3"/></svg></div>
       <div>
-        <h1>Long Travels <span class="version">v1.3.3</span></h1>
+        <h1>Long Travels <span class="version">v1.4.0</span></h1>
         <p class="brand-sub">Cinematic map videos for motor bike, bus, car, train &amp; flight</p>
       </div>
     </header>
 
-    <details class="guide" open>
+    <details class="guide">
       <summary>How to get your Timeline.json</summary>
       <ol>
         <li><strong>Primary method (Android):</strong> <code>Settings</code> &gt; <code>Location</code> &gt; <code>Timeline</code> &gt; <code>Location Services</code> &gt; <code>Timeline</code> &gt; <code>Export Timeline Data</code>.</li>
@@ -113,14 +120,23 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
         <label class="field"><span class="label">Seconds per stop</span><input type="number" id="sec" value="1" min="1" max="15"></label>
         <label class="field"><span class="label">Private radius (km)</span><input type="number" id="rad" value="5" min="3" max="20"></label>
       </div>
-      <label class="field">
-        <span class="label">Quality</span>
-        <select id="q">
-          <option value="fast">Fast: 720p, 24 fps</option>
-          <option value="full">Full: 1080p, 30 fps</option>
-        </select>
-      </label>
+      <div class="row">
+        <label class="field"><span class="label">Orientation</span>
+          <select id="orient">
+            <option value="portrait">Portrait 9:16</option>
+            <option value="landscape">Landscape 16:9</option>
+          </select>
+        </label>
+        <label class="field"><span class="label">Quality</span>
+          <select id="q">
+            <option value="fast">Fast: 720p, 24 fps</option>
+            <option value="full">Full: 1080p, 30 fps</option>
+          </select>
+        </label>
+      </div>
+      <p class="metric-note" id="perfNote">Detecting device capabilities…</p>
       <button id="load" class="btn btn-primary">Read file</button>
+      <div id="status" class="status" role="status" aria-live="polite"><span id="msg">Choose your Timeline JSON file.</span><div class="bar" id="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div></div>
       <button id="clear" class="btn btn-ghost">Clear saved roads</button>
     </section>
 
@@ -135,15 +151,23 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
       <div id="names" class="names"><p class="empty-note">Read a Timeline JSON file to load destinations here.</p></div>
       <button id="go" class="btn btn-accent" disabled>Make MP4</button>
       <button id="route" class="btn btn-ghost" disabled>Download route map (Google Maps KML)</button>
-      <div class="status"><span id="msg">Choose your Timeline JSON file.</span><div class="bar"><i id="barFill"></i></div></div>
+      <label class="field">
+        <span class="label">Summary image (8K)</span>
+        <select id="sumFmt">
+          <option value="png">PNG · 8K raster</option>
+          <option value="jpeg">JPEG · 8K raster</option>
+          <option value="svg">SVG · 8K vector</option>
+        </select>
+      </label>
+      <button id="summary" class="btn btn-ghost" disabled>Download route summary (8K)</button>
     </section>
 
     <p class="footer-note">Your file is processed entirely in your browser and is never uploaded. Coordinates are sent only to OSRM and Photon for routing and place names.</p>
   </aside>
 
   <main class="stage">
-    <div class="stage-top"><span>Preview</span><span class="pill">9:16 vertical</span></div>
-    <div class="preview-frame">
+    <div class="stage-top"><span>Preview</span><span class="pill" id="aspectPill">9:16 vertical</span></div>
+    <div class="preview-frame" id="previewFrame">
       <canvas id="out" width="1080" height="1920"></canvas>
       <div id="previewEmpty" class="preview-empty">
         <div class="preview-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 5-9 8-9s4 4 7 4"/><circle cx="5" cy="18" r="2"/><circle cx="18" cy="11" r="2"/></svg></div>
@@ -155,11 +179,14 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
   </main>
 </div>
 <script>
-let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=(t,cls)=>{const m=$('msg');m.textContent=t;m.className=cls||''};let FPS=30;
+let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=(t,cls)=>{if(cls==='ok'||cls==='error')endBusy();const m=$('msg');m.textContent=t;m.className=cls||''};let FPS=30,ORIENT='portrait',LW=1080,LH=1920;
 const MAX_FILE_BYTES=100*1024*1024,MAX_SEGMENTS=200000,MAX_POINTS=250000,MAX_TRIPS=1000,MAX_PLACES=300,MAX_VIDEO_SECONDS=900,CACHE_TTL_MS=30*24*3600*1000;
 const clamp=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const monthRange=(a,b)=>{const p=v=>{const [y,m]=String(v||'').split('-').map(Number);return y&&m?Date.UTC(y,m-1,1):NaN};const s=p(a),e=p(b);if(!Number.isFinite(s)||!Number.isFinite(e)||s>e)return null;const d=new Date(e);return[s,Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,23,59,59,999)]};
-const setBar=k=>{const b=$('barFill');if(b)b.style.width=(Math.min(1,Math.max(0,k))*100).toFixed(1)+'%'};
+let busyBtn=null,busyVerb='';const BUSY_VERB={load:'Reading',go:'Rendering',route:'Preparing KML',summary:'Preparing summary',clear:'Clearing cache'};
+const endBusy=()=>{if(!busyBtn)return;busyBtn.textContent=busyBtn.dataset.label||busyBtn.textContent;busyBtn.removeAttribute('aria-busy');busyBtn.style.removeProperty('--p');busyBtn=null;busyVerb=''};
+const setBar=k=>{const p=Math.min(1,Math.max(0,k)),b=$('barFill');if(b)b.style.width=(p*100).toFixed(1)+'%';const pb=$('progress');if(pb)pb.setAttribute('aria-valuenow',String(Math.round(p*100)));if(busyBtn){busyBtn.textContent=`${busyVerb}… ${Math.round(p*100)}%`;busyBtn.style.setProperty('--p',String(p))}};
+const statusAt=id=>{const b=$(id),s=$('status');if(!b||!s)return;endBusy();if(b.dataset.label===undefined)b.dataset.label=b.textContent;busyBtn=b;busyVerb=BUSY_VERB[id]||'Working';b.setAttribute('aria-busy','true');b.textContent=busyVerb+'…';b.after(s);setTimeout(()=>s.scrollIntoView({block:'nearest'}),0)};
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[1]-a[1])*r/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const hidden=p=>km(p,D.mask)<D.radius,fc=f=>({type:'FeatureCollection',features:f});
 const col=i=>['#e6194b','#f58231','#911eb4','#4363d8','#f032e6','#d00000','#008b8b','#b35c00'][i%8];
@@ -170,8 +197,10 @@ timer.onmessage=e=>{const fn=jobs.get(e.data);jobs.delete(e.data);fn&&fn()};
 const nativeRAF=window.requestAnimationFrame.bind(window),frames=new Set();let fid=0;
 window.requestAnimationFrame=cb=>{const id=++fid;frames.add(id);const run=()=>{if(frames.delete(id))cb(performance.now())};nativeRAF(run);later(run,30);return id};
 window.cancelAnimationFrame=id=>frames.delete(id);
-const cores=navigator.hardwareConcurrency||4;
-maplibregl.setWorkerCount?.(Math.max(2,Math.min(8,cores-1)));maplibregl.setMaxParallelImageRequests?.(32);
+const cores=Math.max(1,Math.min(32,Math.round(+navigator.hardwareConcurrency)||4)),memGB=Math.max(0,Math.round(+navigator.deviceMemory)||0);
+const ua=navigator.userAgent||'',isIOS=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua),isMobile=isIOS||isAndroid||/Mobile/i.test(ua);
+const workerCount=memGB&&memGB<=2?2:Math.max(2,Math.min(12,cores-1));
+maplibregl.setWorkerCount?.(workerCount);maplibregl.setMaxParallelImageRequests?.(Math.max(16,Math.min(64,cores*4)));
 let map,mapErr='';
 try{
  map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0});
@@ -272,6 +301,9 @@ async function road(pts){
   if(j?.code==='Ok')out.push(...j.routes[0].geometry.coordinates);else{out.push(...c);ok=false}}
  return{out,ok}}
 let failed=0;
+function fitTripZooms(){trips.forEach(t=>{const b=new maplibregl.LngLatBounds();t.parts.forEach(q=>q.p.forEach(p=>b.extend(p)));t.z=Math.max(7.2,Math.min(10,map.cameraForBounds(b,{padding:70}).zoom))})}
+function summaryCamera(){const b=new maplibregl.LngLatBounds();trips.forEach(t=>t.parts.forEach(q=>q.p.forEach(p=>b.extend(p))));return map.cameraForBounds(b,{padding:ORIENT==='landscape'?{top:110,bottom:105,left:70,right:70}:{top:120,bottom:160,left:40,right:40}})}
+function applyOrientation(){ORIENT=$('orient').value==='landscape'?'landscape':'portrait';const land=ORIENT==='landscape';LW=land?1920:1080;LH=land?1080:1920;$('previewFrame').classList.toggle('wide',land);$('aspectPill').textContent=land?'16:9 landscape':'9:16 vertical';const mc=$('map');mc.style.width=(land?960:540)+'px';mc.style.height=(land?540:960)+'px';if(map){map.resize();if(trips.length)fitTripZooms()}}
 async function prepare(){
  for(let i=0;i<D.trips.length;i++){say(`Fetching roads: trip ${i+1} of ${D.trips.length}…`);setBar(0.78+0.2*(i+1)/Math.max(1,D.trips.length));
   const t={parts:[],len:0};
@@ -284,8 +316,8 @@ async function prepare(){
  let w=6;const sec=clamp($('sec').value,1,15,1),seen=new Set();
  trips.forEach(t=>{const hit=[];D.places.forEach(n=>{for(const q of t.parts){const j=q.p.findIndex(p=>km(p,n.c)<20);if(j>=0){hit.push({n,at:q.at+q.d[j]});break}}});
   t.a=w;w+=sec*Math.max(1,hit.length);t.b=w;
-  hit.forEach(x=>{if(!seen.has(x.n)){seen.add(x.n);x.n.s=t.a+(t.b-t.a)*x.at/t.len}});
-  const b=new maplibregl.LngLatBounds();t.parts.forEach(q=>q.p.forEach(p=>b.extend(p)));t.z=Math.max(7.2,Math.min(10,map.cameraForBounds(b,{padding:70}).zoom))});
+  hit.forEach(x=>{if(!seen.has(x.n)){seen.add(x.n);x.n.s=t.a+(t.b-t.a)*x.at/t.len}})});
+ fitTripZooms();
  if(w>MAX_VIDEO_SECONDS)throw Error('Video would be too long ('+Math.round(w)+' s). Maximum is '+MAX_VIDEO_SECONDS+' s; shorten the date range or reduce seconds per stop.');
  END=w;N=Math.ceil((END+5)*FPS);
  const c=[];for(let a=0;a<=360;a+=6){const r=a*Math.PI/180;c.push([D.mask[0]+D.radius/111/Math.cos(D.mask[1]*Math.PI/180)*Math.cos(r),D.mask[1]+D.radius/111*Math.sin(r)])}
@@ -307,21 +339,22 @@ function frame(s){
  cam=v;if(s<END)shown=v;
  map.getSource('t').setData(fc(f));if(n!==doneN){map.getSource('d').setData(fc(old));doneN=n}map.jumpTo({center:[v.lon,v.lat],zoom:v.z,pitch:v.p});
  return dist}
-const g=$('out').getContext('2d');
+let g=$('out').getContext('2d');
 function text(t,x,y,size,color='#fff'){g.font=`bold ${size}px sans-serif`;g.textAlign='center';g.lineWidth=size/5;g.strokeStyle='#000c';g.strokeText(t,x,y);g.fillStyle=color;g.fillText(t,x,y)}
-function overlay(s,dist){
- g.setTransform($('out').width/1080,0,0,$('out').width/1080,0,0);
- g.drawImage(map.getCanvas(),0,0,1080,1920);
+function overlay(s,dist,skipMap){
+ const land=ORIENT==='landscape',cv=g.canvas;
+ g.setTransform(cv.width/LW,0,0,cv.height/LH,0,0);
+ if(!skipMap)g.drawImage(map.getCanvas(),0,0,LW,LH);
  const title=s<END?'LONG TRAVELS ('+YEAR_LABEL+')':'LONG TRAVELS: ALL TRIPS';
- text(title,540,130,Math.max(30,Math.min(64,Math.floor(1000/(Math.max(1,title.length)*.58)))));
- if(s>=6)text(Math.round(s<END?dist:total).toLocaleString('en-IN')+' km',540,1720,s<END?90:130,'#ffd166');
+ text(title,LW/2,land?92:130,Math.max(30,Math.min(64,Math.floor((land?1600:1000)/(Math.max(1,title.length)*.58)))));
+ if(s>=6)text(Math.round(s<END?dist:total).toLocaleString('en-IN')+' km',LW/2,land?900:1720,s<END?(land?84:90):(land?108:130),'#ffd166');
  const used=[];
  for(const n of [...D.places].sort((a,b)=>(b.s<=s?b.s:0)-(a.s<=s?a.s:0))){if(!(s>=n.s)||!n.n)continue;const q=map.project(n.c),x=q.x*2,y=q.y*2;
-  if(x<80||x>1000||y<200||y>1600||used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<50))continue;used.push([x,y]);text(n.n,x,y-18,38)}
+  if(x<(land?90:80)||x>LW-(land?90:80)||y<(land?160:200)||y>(land?900:1600)||used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<50))continue;used.push([x,y]);text(n.n,x,y-18,38)}
  if(tip&&s<END){const a=map.project(tip[0]),b=map.project(tip[1]);g.save();g.translate(b.x*2,b.y*2);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));
   g.beginPath();g.moveTo(34,0);g.lineTo(-24,-25);g.lineTo(-11,0);g.lineTo(-24,25);g.closePath();g.lineJoin='round';g.lineWidth=9;g.strokeStyle='#111';g.stroke();g.fillStyle='#fff';g.fill();g.restore()}
- g.font='20px sans-serif';g.fillStyle='#000a';g.fillRect(0,1800,1080,120);g.fillStyle='#fff';g.textAlign='center';
- ['Map: own terrain style from open data','© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · Routing: OSRM · Names: Photon','Terrain: Mapzen/AWS Terrain Tiles · Dashed lines are estimated'].forEach((l,i)=>g.fillText(l,540,1832+i*30))}
+ g.font='20px sans-serif';g.fillStyle='#000a';g.fillRect(0,land?960:1800,LW,120);g.fillStyle='#fff';g.textAlign='center';
+ ['Map: own terrain style from open data','© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · Routing: OSRM · Names: Photon','Terrain: Mapzen/AWS Terrain Tiles · Dashed lines are estimated'].forEach((l,i)=>g.fillText(l,LW/2,(land?988:1832)+i*(land?28:30)))}
 const idle=()=>new Promise(r=>{let over=false;const done=()=>{if(over)return;over=true;map.off('idle',done);jobs.delete(t);r()},t=later(done,4000);map.on('idle',done);map.triggerRepaint()});
 const xmlEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const kmlColor=i=>{
@@ -355,35 +388,148 @@ function downloadRouteKml(){
  return 'long_travels_routes.kml';
 }
 $('route').onclick=()=>{
+ statusAt('route');
  try{
   const filename=downloadRouteKml();
   const link=document.createElement('a');link.href='https://www.google.com/maps/d/';link.target='_blank';link.rel='noopener';link.textContent='Open Google My Maps';
-  $('msg').className='ok';$('msg').replaceChildren(`Downloaded ${filename}. `,link,' → create a new map and import the KML to zoom and inspect each route.');
+  endBusy();$('msg').className='ok';$('msg').replaceChildren(`Downloaded ${filename}. `,link,' → create a new map and import the KML to zoom and inspect each route.');
  }catch(e){say('Route export failed: '+e.message,'error')}
 };
+async function pickEncoderConfig(W,H,fps,fast){
+ if(typeof VideoEncoder==='undefined')throw Error('WebCodecs video encoding is not available in this browser. Use Safari 16.4+ on iPhone, or Chrome/Brave 94+ on Android or desktop.');
+ const bitrate=fast?5e6:8e6,codecs=['avc1.640028','avc1.4d0028','avc1.42001f'];
+ for(const ha of ['prefer-hardware','no-preference']){
+  for(const codec of codecs){
+   const cfg={codec,width:W,height:H,bitrate,framerate:fps,hardwareAcceleration:ha};
+   try{const r=await VideoEncoder.isConfigSupported(cfg);if(r?.supported){const hw=ha==='prefer-hardware'&&r.config?.hardwareAcceleration!=='software';return{cfg:r.config||cfg,hardware:hw,label:hw?'hardware H.264':'browser H.264'}}}catch(e){}
+  }
+ }
+ throw Error('No supported H.264 encoder found for '+W+'×'+H+' at '+fps+' fps.');
+}
+const saveBlob=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return name};
+const summaryDims=()=>ORIENT==='landscape'?[7680,4320]:[4320,7680];
+function everythingShown(){const fs=[];for(const t of trips)for(const q of t.parts)if(q.p.length>1)fs.push({type:'Feature',properties:{c:t.c,e:q.e},geometry:{type:'LineString',coordinates:q.p}});map.getSource('d').setData(fc(fs));map.getSource('t').setData(fc([]));doneN=trips.length}
+function summarySvg(){
+ const land=ORIENT==='landscape',lw=land?1920:1080,lh=land?1080:1920,W8=land?7680:4320,H8=land?4320:7680;
+ const my=lat=>Math.log(Math.tan(Math.PI/4+Math.max(-85,Math.min(85,lat))*Math.PI/360));
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(const t of trips)for(const q of t.parts)for(const p of q.p){const y=my(p[1]);if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0];if(y<minY)minY=y;if(y>maxY)maxY=y}
+ if(!Number.isFinite(minX))throw Error('No route points to draw.');
+ const top=land?200:230,side=land?120:80,k0=Math.min((lw-2*side)/Math.max(maxX-minX,1e-9),(lh-top-(land?200:360))/Math.max(maxY-minY,1e-9)),k=Number.isFinite(k0)&&k0>0?k0:1,cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ const pr=p=>[lw/2+(p[0]-cx)*k,lh/2+(cy-my(p[1]))*k],f1=v=>Math.round(v*10)/10;
+ const pathOf=pts=>{let d='',lx=NaN,ly=NaN,n=0;for(let i=0;i<pts.length;i++){const p=pr(pts[i]);if(i&&i<pts.length-1&&Number.isFinite(lx)&&Math.hypot(p[0]-lx,p[1]-ly)<0.35)continue;d+=(n?' L':'M')+f1(p[0])+' '+f1(p[1]);lx=p[0];ly=p[1];n++}return n>1?d:''};
+ const casing=[],lines=[],dashes=[];
+ for(const t of trips)for(const q of t.parts){if(q.p.length<2)continue;const d=pathOf(q.p);if(!d)continue;casing.push(`<path d="${d}"/>`);(q.e?dashes:lines).push(`<path d="${d}" stroke="${t.c}"/>`)}
+ const homePts=[];for(let a=0;a<360;a+=10){const r=a*Math.PI/180;homePts.push([D.mask[0]+D.radius/111/Math.cos(D.mask[1]*Math.PI/180)*Math.cos(r),D.mask[1]+D.radius/111*Math.sin(r)])}
+ const homeD=pathOf(homePts);
+ const used=[],labels=[];
+ for(const n of D.places){if(!n.n||!valid(n.c))continue;const p=pr(n.c),x=p[0],y=p[1];if(x<(land?90:80)||x>lw-(land?90:80)||y<(land?160:200)||y>(land?900:1600)||used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<50))continue;used.push([x,y]);
+  labels.push(`<g><circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="#ffd166" stroke="#000" stroke-opacity="0.6" stroke-width="1.2"/><text x="${f1(x)}" y="${f1(y-12)}" font-size="34" fill="#fff" stroke="#000" stroke-opacity="0.8" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${xmlEsc(n.n)}</text></g>`)}
+ const title='LONG TRAVELS: ALL TRIPS',titleSize=Math.max(30,Math.min(64,Math.floor((land?1600:1000)/(Math.max(1,title.length)*.58)))),distSize=land?108:130;
+ const foot=['Map: own terrain style from open data','© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · Routing: OSRM · Names: Photon','Terrain: Mapzen/AWS Terrain Tiles · Dashed lines are estimated'];
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W8}" height="${H8}" viewBox="0 0 ${lw} ${lh}">
+<rect width="${lw}" height="${lh}" fill="#dfe8cf"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+${homeD?`<path d="${homeD}" fill="#c9c9bd" fill-opacity="0.85" stroke="none"/>`:''}
+<g stroke="#222" stroke-opacity="0.7" stroke-width="9">${casing.join('')}</g>
+<g stroke-width="5.5">${lines.join('')}</g>
+<g stroke-width="5" stroke-dasharray="7 7">${dashes.join('')}</g>
+</g>
+<g font-family="sans-serif" font-weight="bold" text-anchor="middle" paint-order="stroke" stroke-linejoin="round">
+<text x="${lw/2}" y="${land?92:130}" font-size="${titleSize}" fill="#fff" stroke="#000" stroke-opacity="0.8" stroke-width="${f1(titleSize/5)}">${xmlEsc(title)}</text>
+<text x="${lw/2}" y="${land?900:1720}" font-size="${distSize}" fill="#ffd166" stroke="#000" stroke-opacity="0.8" stroke-width="${f1(distSize/5)}">${xmlEsc(Math.round(total).toLocaleString('en-IN')+' km')}</text>
+${labels.join('')}
+</g>
+<rect x="0" y="${land?960:1800}" width="${lw}" height="120" fill="#000" fill-opacity="0.67"/>
+<g font-family="sans-serif" font-size="20" fill="#fff" text-anchor="middle">
+${foot.map((l,i)=>`<text x="${lw/2}" y="${(land?988:1832)+(land?28:30)*i}">${xmlEsc(l)}</text>`).join('')}
+</g>
+</svg>`;
+}
+async function downloadSummary(fmt){
+ if(!trips.length)return say('Read a file first.','error');
+ const land=ORIENT==='landscape';
+ try{
+  if(fmt==='svg'){
+   const name=saveBlob(new Blob([summarySvg()],{type:'image/svg+xml'}),'long_travels_summary_8k.svg');
+   say(`Downloaded ${name} (8K vector, 7680×4320 landscape or 4320×7680 portrait).`,'ok');
+   return;
+  }
+  const [W,H]=summaryDims(),prevG=g,prevRatio=map.getPixelRatio(),prevCam={center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()},prevDone=doneN,prevProj=map.getProjection?.()?.type;
+  let unlock=()=>{};
+  if(navigator.locks)await new Promise(granted=>{navigator.locks.request('render',()=>new Promise(rel=>{unlock=rel;granted()})).catch(()=>granted())});
+  try{
+   $('summary').disabled=$('go').disabled=$('route').disabled=$('orient').disabled=true;setBar(0.02);
+   say('Preparing 8K route summary…');
+   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+   if(cv.width!==W||cv.height!==H)throw Error('This browser cannot allocate an '+W+'×'+H+' canvas; choose SVG or use desktop.');
+   const ctx=cv.getContext('2d');if(!ctx)throw Error('Could not create an 8K drawing context.');
+   everythingShown();
+   const cam=summaryCamera();
+   const gl=map.getCanvas().getContext('webgl2')||map.getCanvas().getContext('webgl');
+   let maxSide=0;if(gl){try{const vd=gl.getParameter(gl.MAX_VIEWPORT_DIMS);maxSide=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),vd[0],vd[1])}catch(e){}}
+   const cssW=land?960:540,cssH=land?540:960,direct=!isMobile&&!(memGB&&memGB<=4)&&maxSide>=Math.max(W,H);
+   let done=false;
+   if(direct){
+    try{
+     map.setPixelRatio(W/cssW);map.jumpTo({center:cam.center,zoom:cam.zoom,pitch:0,bearing:0});await idle();
+     const mc=map.getCanvas();
+     if(mc.width===W&&mc.height===H&&gl&&!gl.isContextLost()){g=ctx;overlay(END+5,total);done=true}
+    }catch(e){done=false}
+   }
+   if(!done){
+    say('Rendering 8K summary in 4 tiles…');setBar(0.12);
+    map.setProjection?.({type:'mercator'});map.setPixelRatio(4);map.jumpTo({center:cam.center,zoom:cam.zoom,pitch:0,bearing:0});await idle();
+    const tw=W/2,th=H/2;
+    for(let ty=0;ty<2;ty++)for(let tx=0;tx<2;tx++){
+     map.setPixelRatio(4);map.jumpTo({center:cam.center,zoom:cam.zoom,pitch:0,bearing:0});
+     const c=map.unproject([cssW/2+(tx?cssW/4:-cssW/4),cssH/2+(ty?cssH/4:-cssH/4)]);
+     map.jumpTo({center:c,zoom:cam.zoom+1,pitch:0,bearing:0});await idle();
+     const mc=map.getCanvas();ctx.drawImage(mc,0,0,mc.width,mc.height,tx*tw,ty*th,tw,th);
+     setBar(0.12+0.5*((ty*2+tx+1)/4));
+    }
+    map.setPixelRatio(4);map.jumpTo({center:cam.center,zoom:cam.zoom,pitch:0,bearing:0});
+    g=ctx;overlay(END+5,total,true);
+    if(prevProj)map.setProjection({type:prevProj});
+   }
+   setBar(0.7);say('Encoding 8K '+(fmt==='jpeg'?'JPEG':'PNG')+' image…');
+   const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('Image encoding failed (browser ran out of memory). Try SVG or desktop.')),fmt==='jpeg'?'image/jpeg':'image/png',0.92));
+   const name=saveBlob(blob,'long_travels_summary_8k.'+(fmt==='jpeg'?'jpg':'png'));
+   setBar(1);say(`Downloaded ${name} (${W}×${H}).`,'ok');
+  }catch(e){say('Summary failed: '+e.message,'error')}
+  finally{
+   g=prevG;
+   try{map.setPixelRatio(prevRatio);if(prevProj)map.setProjection({type:prevProj});map.jumpTo(prevCam);doneN=prevDone}catch(e){}
+   $('orient').disabled=false;$('summary').disabled=$('go').disabled=$('route').disabled=!trips.length;unlock();
+  }
+ }catch(e){say('Summary failed: '+e.message,'error')}
+}
+$('summary').onclick=()=>{statusAt('summary');downloadSummary($('sumFmt').value)};
 $('go').onclick=async()=>{
- $('go').disabled=true;let unlockRender=()=>{};
+ statusAt('go');
+ $('go').disabled=true;$('route').disabled=true;$('summary').disabled=true;$('orient').disabled=true;let unlockRender=()=>{};
  if(navigator.locks)await new Promise(granted=>{navigator.locks.request('render',()=>new Promise(release=>{unlockRender=release;granted()})).catch(()=>granted())});
  try{
-  const fast=$('q').value==='fast',W=fast?720:1080,H=fast?1280:1920;FPS=fast?24:30;N=Math.ceil((END+5)*FPS);
-  $('out').width=W;$('out').height=H;map.setPixelRatio(W/540);doneN=-1;setBar(0);$('previewEmpty').style.display='none';
+  const fast=$('q').value==='fast',land=ORIENT==='landscape',shortSide=fast?720:1080,W=land?shortSide*16/9:shortSide,H=land?shortSide:shortSide*16/9;
+  FPS=fast?24:30;N=Math.ceil((END+5)*FPS);
+  $('out').width=W;$('out').height=H;map.setPixelRatio(shortSide/540);doneN=-1;setBar(0);$('previewEmpty').style.display='none';
+  const pick=await pickEncoderConfig(W,H,FPS,fast);
   const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
   let err;const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});
-  let cfg={codec:'avc1.640028',width:W,height:H,bitrate:fast?5e6:8e6,framerate:FPS,hardwareAcceleration:'prefer-hardware'};
-  const hw=(await VideoEncoder.isConfigSupported(cfg)).supported;if(!hw)cfg.hardwareAcceleration='no-preference';
-  enc.configure(cfg);const began=performance.now();
+  enc.configure(pick.cfg);const began=performance.now();
   cam={lon:D.mask[0],lat:D.mask[1],z:9,p:55};shown=cam;
-  const b=new maplibregl.LngLatBounds();trips.forEach(t=>t.parts.forEach(q=>q.p.forEach(p=>b.extend(p))));all=map.cameraForBounds(b,{padding:{top:120,bottom:160,left:40,right:40}});
+  all=summaryCamera();
+  const queueMax=Math.max(6,Math.min(16,cores*2));
   for(let i=0;i<N;i++){const d=frame(i/FPS);await idle();overlay(i/FPS,d);
    const v=new VideoFrame($('out'),{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(v,{keyFrame:i%(2*FPS)===0});v.close();
-   while(enc.encodeQueueSize>8)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. Encoder: ${hw?'hardware':'browser default'}.`);setBar(i/N);document.title=Math.round(100*i/N)+'% rendering'}}
+   while(enc.encodeQueueSize>queueMax)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. ${W}×${H}, encoder: ${pick.label}, ${cores} cores / ${workerCount} map workers.`);setBar(i/N);document.title=Math.round(100*i/N)+'% rendering'}}
   await enc.flush();enc.close();mux.finalize();setBar(1);document.title='Video ready';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download='long_travels.mp4';a.textContent='Save video';a.style.color='#ffd166';a.click();
-  $('msg').className='ok';$('msg').replaceChildren(`Done. ${Math.round(total)} km. `+(failed?failed+' sections could not be routed and are dashed. ':''),a)
- }catch(e){say('Failed: '+e.message+'. Use desktop Chrome or Edge.','error');$('go').disabled=false;if(doneN<0)$('previewEmpty').style.display='flex'}
- finally{unlockRender()}
+  endBusy();$('msg').className='ok';$('msg').replaceChildren(`Done. ${Math.round(total)} km. `+(failed?failed+' sections could not be routed and are dashed. ':''),a)
+ }catch(e){say('Failed: '+e.message,'error');if(doneN<0)$('previewEmpty').style.display='flex'}
+ finally{$('orient').disabled=false;$('go').disabled=false;$('route').disabled=false;$('summary').disabled=false;unlockRender()}
 };
-$('clear').onclick=async()=>{await store('readwrite',c=>c.clear());say('Saved roads and names deleted.','ok')};
+$('clear').onclick=async()=>{statusAt('clear');await store('readwrite',c=>c.clear());say('Saved roads and names deleted.','ok')};
 async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  const src=[
   `const MAX_SEGMENTS=${MAX_SEGMENTS},MAX_POINTS=${MAX_POINTS},MAX_TRIPS=${MAX_TRIPS},MAX_PLACES=${MAX_PLACES};`,
@@ -429,11 +575,12 @@ async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  }finally{if(url)URL.revokeObjectURL(url)}
 }
 $('load').onclick=async()=>{
+ statusAt('load');
  const f=$('file').files[0];
  if(!f)return say('Please choose a Timeline JSON file.','error');
  if(!f.name.toLowerCase().endsWith('.json'))return say('Error: Only .json files are accepted.','error');
  if(f.size>MAX_FILE_BYTES)return say(`Error: File is too large (${(f.size/1048576).toFixed(1)} MB). Maximum is ${MAX_FILE_BYTES/1048576} MB.`,'error');
- $('load').disabled=true;$('go').disabled=true;$('route').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
+ $('load').disabled=true;$('go').disabled=true;$('route').disabled=true;$('summary').disabled=true;setBar(0);$('previewEmpty').style.display='flex';
  try{
   hits=asked=0;
   const fromVal=$('fromMonth').value,toVal=$('toMonth').value,range=monthRange(fromVal,toVal);
@@ -459,12 +606,26 @@ $('load').onclick=async()=>{
   trips=[];failed=0;await prepare();const note=` Downloaded ${asked}, reused ${hits}.`;hits=asked=0;
   if(!trips.length)throw Error('No visible trips remain after applying the private radius. Reduce the radius or widen the date range.');
   setBar(1);say(`Ready: ${trips.length} trips, ${Math.round(total)} km, video about ${Math.round(N/FPS)} s.`+(failed?` ${failed} sections could not be routed (dashed).`:'')+note,'ok');
-  $('go').disabled=false;$('route').disabled=false
+  $('go').disabled=false;$('route').disabled=false;$('summary').disabled=false
  }catch(e){say('Failed: '+e.message,'error')}
  finally{$('load').disabled=false}
 };
+let encProbe='checking encoder…';
+function refreshPerf(){const dev=isIOS?'iPhone/iPad Safari':isAndroid?'Android':(/Mac|Win|Linux/i.test(navigator.platform||'')?'desktop':'device');$('perfNote').textContent=`${cores} logical CPU core${cores===1?'':'s'} (${dev}) · ${workerCount} map workers${memGB?' · ~'+memGB+' GB RAM':''} · ${encProbe}`}
+async function probeEncoder(){
+ if(typeof VideoEncoder==='undefined')return 'WebCodecs unavailable';
+ try{
+  const r=await VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1280,height:720,bitrate:5e6,framerate:30,hardwareAcceleration:'prefer-hardware'});
+  if(r?.supported)return 'hardware H.264 ready';
+  const r2=await VideoEncoder.isConfigSupported({codec:'avc1.42001f',width:1280,height:720,bitrate:5e6,framerate:30,hardwareAcceleration:'no-preference'});
+  return r2?.supported?'H.264 ready (browser default)':'H.264 unsupported';
+ }catch(e){return 'encoder check failed'}
+}
 (()=>{if(!$('fromMonth').value)$('fromMonth').value='2026-12';if(!$('toMonth').value)$('toMonth').value='2026-12';
- $('q').onchange=()=>{$('qualityNote').textContent=$('q').value==='fast'?'Fast 720p / 24 fps':'Full 1080p / 30 fps'}})();
+ $('q').onchange=()=>{$('qualityNote').textContent=$('q').value==='fast'?'Fast 720p / 24 fps':'Full 1080p / 30 fps'};
+ $('orient').onchange=applyOrientation;applyOrientation();
+ refreshPerf();probeEncoder().then(t=>{encProbe=t;refreshPerf()});
+})();
 </script>
 </body>
 </html>
