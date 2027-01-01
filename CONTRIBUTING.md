@@ -58,7 +58,7 @@ git push -u origin feature/my-improvement
    git tag -a v1.2.0 -m "Release v1.2.0"
    git push origin main --tags
    ```
-6. Pushing the `v*` tag triggers `.github/workflows/release.yml`, which publishes a GitHub Release with a ZIP containing both standalone HTML files and the README, plus each standalone HTML file as a direct-download asset.
+6. Pushing the `v*` tag triggers `.github/workflows/release.yml`, which publishes a GitHub Release with each standalone HTML file as a direct-download asset.
 7. Re-merge `release/v1.2.0` back into `develop` via PR so release fixes are not lost.
 
 ## Versioning
