@@ -7,11 +7,11 @@ This repository is public. Branch protection is enabled on the protected branche
 - ❌ No direct pushes to `main`, `develop`, or `release/*` branches
 - ✅ All changes go through a **Pull Request (PR)**
 - ✅ Changes merge from a **feature or fix branch** into `develop` (or into a `release/vX.Y.Z` branch for fixes)
-- ✅ At least **1 approving review** is required before merging
+- ✅ At least **1 approving review** is required before merging for all contributors; the repository owner (`@skperias`) is a bypass actor for the approval ruleset only (required CI checks still apply)
 - ✅ Changes to `.github/workflows/` and `.github/CODEOWNERS` require approval from the code owner (`@skperias`)
 - ✅ The `validate` CI check from `.github/workflows/ci.yml` must pass before merging to `main` or `develop`
 
-Repository admins can review the rules under **GitHub → Settings → Branches** and **Settings → Rules → Rulesets**. Because this is a public repository, `.github/workflows/` is visible to everyone; only collaborators with write access can propose changes, and those changes require the code owner's approval before merging.
+Approval, deletion, force-push, and required `validate` status-check rules are enforced through repository rulesets (maintainers can review them under **GitHub → Settings → Rules → Rulesets**). Because this is a public repository, `.github/workflows/` is visible to everyone; only collaborators with write access can propose changes, and those changes require the code owner's approval before merging.
 
 ## Branching Model
 
