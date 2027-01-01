@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.3.3">
+<meta name="app-version" content="1.4.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com; connect-src 'self' blob: https://tiles.openfreemap.org https://s3.amazonaws.com https://routing.openstreetmap.de https://photon.komoot.io; worker-src 'self' blob:; child-src 'self' blob:; font-src 'self' data: https://tiles.openfreemap.org; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sen Walk, Run &amp; Cycle History Maker v1.3.3</title>
+<title>Sen Walk, Run &amp; Cycle History Maker v1.4.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js" integrity="sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs" crossorigin="anonymous"></script>
@@ -26,6 +26,8 @@ body{margin:0;background:radial-gradient(1200px 800px at 80% -10%,rgba(56,189,24
 .guide summary{cursor:pointer;padding:11px 0;font-size:12.5px;font-weight:600;color:#cdd7e4;list-style:none;display:flex;align-items:center;gap:8px}
 .guide summary::-webkit-details-marker{display:none}
 .guide summary::before{content:"?";width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);flex:none}
+.guide summary::after{content:"";width:7px;height:7px;margin-left:auto;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none}
+.guide[open] summary::after{transform:rotate(-135deg)}
 .guide ol{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.55}
 .guide code{color:#cbd5e1;background:rgba(148,163,184,.12);padding:1px 5px;border-radius:5px;font-size:11.5px}
 .card{background:linear-gradient(180deg,rgba(20,29,44,.86),rgba(13,19,31,.86));border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
@@ -41,7 +43,9 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 input[type=file]{padding:9px;border-style:dashed;cursor:pointer}
 input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:7px;padding:7px 11px;font:inherit;font-size:12px;font-weight:600;background:rgba(56,189,248,.14);color:var(--accent);cursor:pointer}
-.btn{appearance:none;border:1px solid transparent;border-radius:11px;padding:11px 14px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:transform .12s,filter .15s,border-color .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn{appearance:none;border:1px solid transparent;border-radius:11px;padding:11px 14px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:transform .12s,filter .15s,border-color .15s,background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;position:relative;overflow:hidden}
+.btn[aria-busy="true"]{cursor:progress}
+.btn[aria-busy="true"]::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:currentColor;opacity:.45;border-radius:0 3px 3px 0;transition:width .25s}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
 .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04121f;box-shadow:0 8px 20px rgba(56,189,248,.14)}
@@ -69,13 +73,14 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
 .stage-top{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .pill{font-size:10.5px;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--border-strong);color:#b9c6d8;background:rgba(148,163,184,.06)}
 .preview-frame{position:relative;height:min(76vh,760px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#05070d;border:1px solid rgba(56,189,248,.28);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03),0 0 70px rgba(56,189,248,.08)}
+.preview-frame.wide{aspect-ratio:16/9;height:auto;width:min(100%,calc(min(76vh,760px)*16/9))}
 #out{width:100%;height:100%;display:block}
 .preview-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px;text-align:center;background:radial-gradient(360px 300px at 50% 35%,rgba(56,189,248,.12),transparent 70%),linear-gradient(180deg,#0b111b,#070a10);color:#dbe4ef}
 .preview-empty strong{font-size:15px}
 .preview-empty span{font-size:12px;color:var(--muted);line-height:1.45;max-width:220px}
 .preview-icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--accent);border:1px solid rgba(56,189,248,.3);background:rgba(56,189,248,.08);margin-bottom:4px}
 .stage-note{margin:0;font-size:11.5px;color:var(--muted)}
-@media (max-width:900px){#app{grid-template-columns:1fr}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--border)}.stage{order:-1;padding:18px 18px 6px}.preview-frame{height:min(44vh,460px)}.stage-note{display:none}}
+@media (max-width:900px){#app{grid-template-columns:1fr}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--border)}.stage{order:-1;padding:18px 18px 6px}.preview-frame{height:min(44vh,460px)}.preview-frame.wide{height:auto;width:min(100%,calc(44vh*16/9))}.stage-note{display:none}}
 </style>
 </head>
 <body>
@@ -85,12 +90,12 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
     <header class="brand">
       <div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18c5-1 4-9 10-11"/><path d="M14 4h5v5"/></svg></div>
       <div>
-        <h1>Walk, Run &amp; Cycle <span class="version">v1.3.3</span></h1>
+        <h1>Walk, Run &amp; Cycle <span class="version">v1.4.0</span></h1>
         <p class="brand-sub">Personal activity history videos from Google Timeline or Strava exports</p>
       </div>
     </header>
 
-    <details class="guide" open>
+    <details class="guide">
       <summary>How to get your activity file</summary>
       <ol>
         <li><strong>Google Timeline (.json):</strong> <code>Settings</code> &gt; <code>Location</code> &gt; <code>Timeline</code> &gt; <code>Location Services</code> &gt; <code>Timeline</code> &gt; <code>Export Timeline Data</code> (or Google Takeout).</li>
@@ -128,14 +133,23 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
         <label class="field"><span class="label">Private radius (m)</span><input type="number" id="rad" value="250" min="50" max="1000"></label>
       </div>
       <p class="metric-note">Destination diameter <strong>30 m</strong> &middot; Private radius <strong id="radLabel">250 m</strong></p>
-      <label class="field">
-        <span class="label">Quality</span>
-        <select id="q">
-          <option value="fast">Fast: 720p, 24 fps</option>
-          <option value="full">Full: 1080p, 30 fps</option>
-        </select>
-      </label>
+      <div class="row">
+        <label class="field"><span class="label">Orientation</span>
+          <select id="orient">
+            <option value="portrait">Portrait 9:16</option>
+            <option value="landscape">Landscape 16:9</option>
+          </select>
+        </label>
+        <label class="field"><span class="label">Quality</span>
+          <select id="q">
+            <option value="fast">Fast: 720p, 24 fps</option>
+            <option value="full">Full: 1080p, 30 fps</option>
+          </select>
+        </label>
+      </div>
+      <p class="metric-note" id="perfNote">Detecting device capabilities…</p>
       <button id="load" class="btn btn-primary">Read file</button>
+      <div id="status" class="status" role="status" aria-live="polite"><span id="msg">Choose your activity file.</span><div class="bar" id="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div></div>
       <button id="clear" class="btn btn-ghost">Clear saved cache</button>
     </section>
 
@@ -150,15 +164,14 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
       <div id="names" class="names"><p class="empty-note">Read an activity file to load destination names here.</p></div>
       <button id="go" class="btn btn-accent" disabled>Make MP4</button>
       <button id="route" class="btn btn-ghost" disabled>Download route map (Google Maps KML)</button>
-      <div class="status"><span id="msg">Choose your activity file.</span><div class="bar"><i id="barFill"></i></div></div>
     </section>
 
     <p class="footer-note">Your file is processed entirely in your browser and is never uploaded. Sparse Timeline walk/run/cycle points are snapped to footpaths and cycleways with FOSSGIS OSRM; coordinates are also sent to Photon for place names. The private radius hides home (or the first track point for Strava files).</p>
   </aside>
 
   <main class="stage">
-    <div class="stage-top"><span>Preview</span><span class="pill">9:16 vertical</span></div>
-    <div class="preview-frame">
+    <div class="stage-top"><span>Preview</span><span class="pill" id="aspectPill">9:16 vertical</span></div>
+    <div class="preview-frame" id="previewFrame">
       <canvas id="out" width="1080" height="1920"></canvas>
       <div id="previewEmpty" class="preview-empty">
         <div class="preview-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18c5-1 4-9 10-11"/><path d="M14 4h5v5"/></svg></div>
@@ -170,11 +183,14 @@ input[type=file]::file-selector-button{margin-right:10px;border:0;border-radius:
   </main>
 </div>
 <script>
-let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=(t,cls)=>{const m=$('msg');m.textContent=t;m.className=cls||''};let FPS=30;
+let D,N,END,YEAR_LABEL;const $=id=>document.getElementById(id),say=(t,cls)=>{if(cls==='ok'||cls==='error')endBusy();const m=$('msg');m.textContent=t;m.className=cls||''};let FPS=30,ORIENT='portrait',LW=1080,LH=1920;
 const MAX_FILE_BYTES=100*1024*1024,MAX_SEGMENTS=200000,MAX_POINTS=250000,MAX_TRIPS=1000,MAX_PLACES=300,MAX_VIDEO_SECONDS=900,CACHE_TTL_MS=30*24*3600*1000;
 const clamp=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const monthRange=(a,b)=>{const p=v=>{const [y,m]=String(v||'').split('-').map(Number);return y&&m?Date.UTC(y,m-1,1):NaN};const s=p(a),e=p(b);if(!Number.isFinite(s)||!Number.isFinite(e)||s>e)return null;const d=new Date(e);return[s,Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,23,59,59,999)]};
-const setBar=k=>{const b=$('barFill');if(b)b.style.width=(Math.min(1,Math.max(0,k))*100).toFixed(1)+'%'};
+let busyBtn=null,busyVerb='';const BUSY_VERB={load:'Reading',go:'Rendering',route:'Preparing KML',summary:'Preparing summary',clear:'Clearing cache'};
+const endBusy=()=>{if(!busyBtn)return;busyBtn.textContent=busyBtn.dataset.label||busyBtn.textContent;busyBtn.removeAttribute('aria-busy');busyBtn.style.removeProperty('--p');busyBtn=null;busyVerb=''};
+const setBar=k=>{const p=Math.min(1,Math.max(0,k)),b=$('barFill');if(b)b.style.width=(p*100).toFixed(1)+'%';const pb=$('progress');if(pb)pb.setAttribute('aria-valuenow',String(Math.round(p*100)));if(busyBtn){busyBtn.textContent=`${busyVerb}… ${Math.round(p*100)}%`;busyBtn.style.setProperty('--p',String(p))}};
+const statusAt=id=>{const b=$(id),s=$('status');if(!b||!s)return;endBusy();if(b.dataset.label===undefined)b.dataset.label=b.textContent;busyBtn=b;busyVerb=BUSY_VERB[id]||'Working';b.setAttribute('aria-busy','true');b.textContent=busyVerb+'…';b.after(s);setTimeout(()=>s.scrollIntoView({block:'nearest'}),0)};
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[1]-a[1])*r/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const hidden=p=>km(p,D.mask)*1000<D.radius,fc=f=>({type:'FeatureCollection',features:f});
 const col=i=>['#0284c7','#16a34a','#ca8a04','#e11d48','#7c3aed','#db2777','#0d9488','#ea580c'][i%8];
@@ -185,8 +201,10 @@ timer.onmessage=e=>{const fn=jobs.get(e.data);jobs.delete(e.data);fn&&fn()};
 const nativeRAF=window.requestAnimationFrame.bind(window),frames=new Set();let fid=0;
 window.requestAnimationFrame=cb=>{const id=++fid;frames.add(id);const run=()=>{if(frames.delete(id))cb(performance.now())};nativeRAF(run);later(run,30);return id};
 window.cancelAnimationFrame=id=>frames.delete(id);
-const cores=navigator.hardwareConcurrency||4;
-maplibregl.setWorkerCount?.(Math.max(2,Math.min(8,cores-1)));maplibregl.setMaxParallelImageRequests?.(32);
+const cores=Math.max(1,Math.min(32,Math.round(+navigator.hardwareConcurrency)||4)),memGB=Math.max(0,Math.round(+navigator.deviceMemory)||0);
+const ua=navigator.userAgent||'',isIOS=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
+const workerCount=memGB&&memGB<=2?2:Math.max(2,Math.min(12,cores-1));
+maplibregl.setWorkerCount?.(workerCount);maplibregl.setMaxParallelImageRequests?.(Math.max(16,Math.min(64,cores*4)));
 let map,mapErr='';
 try{
  map=new maplibregl.Map({maxTileCacheSize:600,container:'map',pixelRatio:2,interactive:false,attributionControl:false,canvasContextAttributes:{preserveDrawingBuffer:true,powerPreference:'high-performance'},center:[60,10],zoom:1,fadeDuration:0});
@@ -347,7 +365,10 @@ async function street(pts,mode){
   const j=await getJSON(`https://routing.openstreetmap.de/${prof}/route/v1/driving/`+c.map(p=>p.join(',')).join(';')+'?overview=full&geometries=geojson',450);
   if(j?.code==='Ok'&&j.routes?.[0]?.geometry?.coordinates)out.push(...j.routes[0].geometry.coordinates);else{out.push(...c);ok=false}}
  return{out,ok}}
- async function prepare(){
+function fitTripZooms(){trips.forEach(t=>{const b=new maplibregl.LngLatBounds();t.parts.forEach(q=>q.p.forEach(p=>b.extend(p)));t.z=Math.max(13,Math.min(17,map.cameraForBounds(b,{padding:70}).zoom))})}
+function summaryCamera(){const b=new maplibregl.LngLatBounds();trips.forEach(t=>t.parts.forEach(q=>q.p.forEach(p=>b.extend(p))));return map.cameraForBounds(b,{padding:ORIENT==='landscape'?{top:110,bottom:105,left:70,right:70}:{top:120,bottom:160,left:40,right:40}})}
+function applyOrientation(){ORIENT=$('orient').value==='landscape'?'landscape':'portrait';const land=ORIENT==='landscape';LW=land?1920:1080;LH=land?1080:1920;$('previewFrame').classList.toggle('wide',land);$('aspectPill').textContent=land?'16:9 landscape':'9:16 vertical';const mc=$('map');mc.style.width=(land?960:540)+'px';mc.style.height=(land?540:960)+'px';if(map){map.resize();if(trips.length)fitTripZooms()}}
+async function prepare(){
   for(let i=0;i<D.trips.length;i++){
    const src=D.trips[i];say(`${src.route?'Following streets':'Preparing activity'}: ${i+1} of ${D.trips.length}…`);setBar(0.78+0.2*(i+1)/Math.max(1,D.trips.length));
   const t={parts:[],len:0,mode:src.mode};
@@ -367,8 +388,8 @@ async function street(pts,mode){
  let w=6;const sec=clamp($('sec').value,1,15,1),seen=new Set();
  trips.forEach(t=>{const hit=[];D.places.forEach(n=>{for(const q of t.parts){const j=q.p.findIndex(p=>km(p,n.c)*1000<=30);if(j>=0){hit.push({n,at:q.at+q.d[j]});break}}});
   t.a=w;w+=sec*Math.max(1,hit.length);t.b=w;
-  hit.forEach(x=>{if(!seen.has(x.n)){seen.add(x.n);x.n.s=t.a+(t.b-t.a)*x.at/t.len}});
-  const b=new maplibregl.LngLatBounds();t.parts.forEach(q=>q.p.forEach(p=>b.extend(p)));t.z=Math.max(13,Math.min(17,map.cameraForBounds(b,{padding:70}).zoom))});
+  hit.forEach(x=>{if(!seen.has(x.n)){seen.add(x.n);x.n.s=t.a+(t.b-t.a)*x.at/t.len}})});
+ fitTripZooms();
  if(w>MAX_VIDEO_SECONDS)throw Error('Video would be too long ('+Math.round(w)+' s). Maximum is '+MAX_VIDEO_SECONDS+' s; shorten the date range or reduce seconds per stop.');
  END=w;N=Math.ceil((END+5)*FPS);
  const radKm=D.radius/1000;
@@ -391,21 +412,22 @@ function frame(s){
  cam=v;if(s<END)shown=v;
  map.getSource('t').setData(fc(f));if(n!==doneN){map.getSource('d').setData(fc(old));doneN=n}map.jumpTo({center:[v.lon,v.lat],zoom:v.z,pitch:v.p});
  return dist}
-const g=$('out').getContext('2d');
+let g=$('out').getContext('2d');
 function text(t,x,y,size,color='#fff'){g.font=`bold ${size}px sans-serif`;g.textAlign='center';g.lineWidth=size/5;g.strokeStyle='#000c';g.strokeText(t,x,y);g.fillStyle=color;g.fillText(t,x,y)}
-function overlay(s,dist){
- g.setTransform($('out').width/1080,0,0,$('out').width/1080,0,0);
- g.drawImage(map.getCanvas(),0,0,1080,1920);
+function overlay(s,dist,skipMap){
+ const land=ORIENT==='landscape',cv=g.canvas;
+ g.setTransform(cv.width/LW,0,0,cv.height/LH,0,0);
+ if(!skipMap)g.drawImage(map.getCanvas(),0,0,LW,LH);
  const base='WALK / RUN / CYCLE HISTORY',title=s<END?(YEAR_LABEL?`${base} (${YEAR_LABEL})`:base):base+': SUMMARY';
- text(title,540,130,Math.max(30,Math.min(64,Math.floor(1000/(Math.max(1,title.length)*.58)))));
- if(s>=6)text((s<END?dist:total).toFixed(2)+' km',540,1720,s<END?90:130,'#38bdf8');
+ text(title,LW/2,land?92:130,Math.max(30,Math.min(64,Math.floor((land?1600:1000)/(Math.max(1,title.length)*.58)))));
+ if(s>=6)text((s<END?dist:total).toFixed(2)+' km',LW/2,land?900:1720,s<END?(land?84:90):(land?108:130),'#38bdf8');
  const used=[];
  for(const n of [...D.places].sort((a,b)=>(b.s<=s?b.s:0)-(a.s<=s?a.s:0))){if(!(s>=n.s))continue;const q=map.project(n.c),x=q.x*2,y=q.y*2;
-  if(x<80||x>1000||y<200||y>1600||used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<50))continue;used.push([x,y]);text(n.n||'Destination',x,y-18,38)}
+  if(x<(land?90:80)||x>LW-(land?90:80)||y<(land?160:200)||y>(land?900:1600)||used.some(u=>Math.abs(u[0]-x)<200&&Math.abs(u[1]-y)<50))continue;used.push([x,y]);text(n.n||'Destination',x,y-18,38)}
  if(tip&&s<END){const a=map.project(tip[0]),b=map.project(tip[1]);g.save();g.translate(b.x*2,b.y*2);g.rotate(Math.atan2(b.y-a.y,b.x-a.x));
   g.beginPath();g.moveTo(34,0);g.lineTo(-24,-25);g.lineTo(-11,0);g.lineTo(-24,25);g.closePath();g.lineJoin='round';g.lineWidth=9;g.strokeStyle='#111';g.stroke();g.fillStyle='#fff';g.fill();g.restore()}
- g.font='20px sans-serif';g.fillStyle='#000a';g.fillRect(0,1800,1080,120);g.fillStyle='#fff';g.textAlign='center';
- ['Walk, Run & Cycle History Visualizer',`Destination diameter: 30 m · Private radius: ${D.radius} m · Routing: FOSSGIS OSRM`,'© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · MapLibre GL · Names: Photon'].forEach((l,i)=>g.fillText(l,540,1832+i*30))}
+ g.font='20px sans-serif';g.fillStyle='#000a';g.fillRect(0,land?960:1800,LW,120);g.fillStyle='#fff';g.textAlign='center';
+ ['Walk, Run & Cycle History Visualizer',`Destination diameter: 30 m · Private radius: ${D.radius} m · Routing: FOSSGIS OSRM`,'© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · MapLibre GL · Names: Photon'].forEach((l,i)=>g.fillText(l,LW/2,(land?988:1832)+i*(land?28:30)))}
 const idle=()=>new Promise(r=>{let over=false;const done=()=>{if(over)return;over=true;map.off('idle',done);jobs.delete(t);r()},t=later(done,4000);map.on('idle',done);map.triggerRepaint()});
 const xmlEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const kmlColor=i=>{
@@ -439,35 +461,50 @@ function downloadRouteKml(){
  return 'walk_run_routes.kml';
 }
 $('route').onclick=()=>{
+ statusAt('route');
  try{
   const filename=downloadRouteKml();
   const link=document.createElement('a');link.href='https://www.google.com/maps/d/';link.target='_blank';link.rel='noopener';link.textContent='Open Google My Maps';
-  $('msg').className='ok';$('msg').replaceChildren(`Downloaded ${filename}. `,link,' → create a new map and import the KML to zoom and inspect each route.');
+  endBusy();$('msg').className='ok';$('msg').replaceChildren(`Downloaded ${filename}. `,link,' → create a new map and import the KML to zoom and inspect each route.');
  }catch(e){say('Route export failed: '+e.message,'error')}
 };
+async function pickEncoderConfig(W,H,fps,fast){
+ if(typeof VideoEncoder==='undefined')throw Error('WebCodecs video encoding is not available in this browser. Use Safari 16.4+ on iPhone, or Chrome/Brave 94+ on Android or desktop.');
+ const bitrate=fast?5e6:8e6,codecs=['avc1.640028','avc1.4d0028','avc1.42001f'];
+ for(const ha of ['prefer-hardware','no-preference']){
+  for(const codec of codecs){
+   const cfg={codec,width:W,height:H,bitrate,framerate:fps,hardwareAcceleration:ha};
+   try{const r=await VideoEncoder.isConfigSupported(cfg);if(r?.supported){const hw=ha==='prefer-hardware'&&r.config?.hardwareAcceleration!=='software';return{cfg:r.config||cfg,hardware:hw,label:hw?'hardware H.264':'browser H.264'}}}catch(e){}
+  }
+ }
+ throw Error('No supported H.264 encoder found for '+W+'×'+H+' at '+fps+' fps.');
+}
+const saveBlob=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return name};
 $('go').onclick=async()=>{
- $('go').disabled=true;let unlockRender=()=>{};
+ statusAt('go');
+ $('go').disabled=true;$('route').disabled=true;$('orient').disabled=true;let unlockRender=()=>{};
  if(navigator.locks)await new Promise(granted=>{navigator.locks.request('render',()=>new Promise(release=>{unlockRender=release;granted()})).catch(()=>granted())});
  try{
-  const fast=$('q').value==='fast',W=fast?720:1080,H=fast?1280:1920;FPS=fast?24:30;N=Math.ceil((END+5)*FPS);
-  $('out').width=W;$('out').height=H;map.setPixelRatio(W/540);doneN=-1;setBar(0);$('previewEmpty').style.display='none';
+  const fast=$('q').value==='fast',land=ORIENT==='landscape',shortSide=fast?720:1080,W=land?shortSide*16/9:shortSide,H=land?shortSide:shortSide*16/9;
+  FPS=fast?24:30;N=Math.ceil((END+5)*FPS);
+  $('out').width=W;$('out').height=H;map.setPixelRatio(shortSide/540);doneN=-1;setBar(0);$('previewEmpty').style.display='none';
+  const pick=await pickEncoderConfig(W,H,FPS,fast);
   const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
   let err;const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});
-  let cfg={codec:'avc1.640028',width:W,height:H,bitrate:fast?5e6:8e6,framerate:FPS,hardwareAcceleration:'prefer-hardware'};
-  const hw=(await VideoEncoder.isConfigSupported(cfg)).supported;if(!hw)cfg.hardwareAcceleration='no-preference';
-  enc.configure(cfg);const began=performance.now();
+  enc.configure(pick.cfg);const began=performance.now();
   cam={lon:D.mask[0],lat:D.mask[1],z:15,p:45};shown=cam;
-  const b=new maplibregl.LngLatBounds();trips.forEach(t=>t.parts.forEach(q=>q.p.forEach(p=>b.extend(p))));all=map.cameraForBounds(b,{padding:{top:120,bottom:160,left:40,right:40}});
+  all=summaryCamera();
+  const queueMax=Math.max(6,Math.min(16,cores*2));
   for(let i=0;i<N;i++){const d=frame(i/FPS);await idle();overlay(i/FPS,d);
    const v=new VideoFrame($('out'),{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(v,{keyFrame:i%(2*FPS)===0});v.close();
-   while(enc.encodeQueueSize>8)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. Encoder: ${hw?'hardware':'browser default'}.`);setBar(i/N);document.title=Math.round(100*i/N)+'% rendering'}}
+   while(enc.encodeQueueSize>queueMax)await sleep(5);if(err)throw err;if(i%FPS===0){const left=(performance.now()-began)/(i+1)*(N-i)/60000;say(`Rendering ${i+1}/${N}, about ${Math.ceil(left)} min left. ${W}×${H}, encoder: ${pick.label}, ${cores} cores / ${workerCount} map workers.`);setBar(i/N);document.title=Math.round(100*i/N)+'% rendering'}}
   await enc.flush();enc.close();mux.finalize();setBar(1);document.title='Video ready';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download='walk_run_history.mp4';a.textContent='Save video';a.style.color='#38bdf8';a.click();
-  $('msg').className='ok';$('msg').replaceChildren(`Done. ${total.toFixed(2)} km. `,a)
- }catch(e){say('Failed: '+e.message+'. Use desktop Chrome or Edge.','error');$('go').disabled=false;if(doneN<0)$('previewEmpty').style.display='flex'}
- finally{unlockRender()}
+  endBusy();$('msg').className='ok';$('msg').replaceChildren(`Done. ${total.toFixed(2)} km. `,a)
+ }catch(e){say('Failed: '+e.message,'error');if(doneN<0)$('previewEmpty').style.display='flex'}
+ finally{$('orient').disabled=false;$('go').disabled=false;$('route').disabled=false;unlockRender()}
 };
-$('clear').onclick=async()=>{await store('readwrite',c=>c.clear());say('Saved cache deleted.','ok')};
+$('clear').onclick=async()=>{statusAt('clear');await store('readwrite',c=>c.clear());say('Saved cache deleted.','ok')};
 async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  const src=[
   `const MAX_SEGMENTS=${MAX_SEGMENTS},MAX_POINTS=${MAX_POINTS},MAX_TRIPS=${MAX_TRIPS},MAX_PLACES=${MAX_PLACES};`,
@@ -513,6 +550,7 @@ async function parseTimelineOffMain(file,radius,fromMs,toMs,onStage,parseFn){
  }finally{if(url)URL.revokeObjectURL(url)}
 }
 $('load').onclick=async()=>{
+ statusAt('load');
  const f=$('file').files[0];
  if(!f)return say('Please choose an activity file.','error');
  const inputType=$('inputType').value,fileName=f.name.toLowerCase();
@@ -564,6 +602,17 @@ $('load').onclick=async()=>{
  }catch(e){say('Failed: '+e.message,'error')}
  finally{$('load').disabled=false}
 };
+let encProbe='checking encoder…';
+function refreshPerf(){const dev=isIOS?'iPhone/iPad Safari':isAndroid?'Android':(/Mac|Win|Linux/i.test(navigator.platform||'')?'desktop':'device');$('perfNote').textContent=`${cores} logical CPU core${cores===1?'':'s'} (${dev}) · ${workerCount} map workers${memGB?' · ~'+memGB+' GB RAM':''} · ${encProbe}`}
+async function probeEncoder(){
+ if(typeof VideoEncoder==='undefined')return 'WebCodecs unavailable';
+ try{
+  const r=await VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1280,height:720,bitrate:5e6,framerate:30,hardwareAcceleration:'prefer-hardware'});
+  if(r?.supported)return 'hardware H.264 ready';
+  const r2=await VideoEncoder.isConfigSupported({codec:'avc1.42001f',width:1280,height:720,bitrate:5e6,framerate:30,hardwareAcceleration:'no-preference'});
+  return r2?.supported?'H.264 ready (browser default)':'H.264 unsupported';
+ }catch(e){return 'encoder check failed'}
+}
 (()=>{
  if(!$('fromMonth').value)$('fromMonth').value='2026-12';if(!$('toMonth').value)$('toMonth').value='2026-12';
  const syncRad=()=>{const r=clamp($('rad').value,50,1000,250);$('radLabel').textContent=r+' m'};
@@ -577,6 +626,8 @@ $('load').onclick=async()=>{
  };
  $('inputType').onchange=syncInputType;syncInputType();
  $('q').onchange=()=>{$('qualityNote').textContent=$('q').value==='fast'?'Fast 720p / 24 fps':'Full 1080p / 30 fps'};
+ $('orient').onchange=applyOrientation;applyOrientation();
+ refreshPerf();probeEncoder().then(t=>{encProbe=t;refreshPerf()});
 })();
 </script>
 </body>
